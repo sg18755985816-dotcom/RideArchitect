@@ -8,7 +8,31 @@ struct CyclingHUDView: View {
     var body: some View {
         VStack(spacing: 8) {
             if ble.penaltyState.isActive {
-                penaltyBanner
+                resistanceBanner(state: ble.penaltyState, isReward: false)
+            } else if ble.rewardState.isActive {
+                resistanceBanner(state: ble.rewardState, isReward: true)
+            }
+
+            if let hrStatus = ble.hrClosedLoopStatusText {
+                HStack(spacing: 6) {
+                    Image(systemName: "heart.circle.fill")
+                        .foregroundStyle(CockpitTheme.accentRed)
+                    Text(hrStatus)
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer()
+                    if ble.settings.rewardEnabled && ble.correctStreak > 0 {
+                        Text("连对 \(ble.correctStreak)/\(ble.settings.rewardStreakRequired)")
+                            .font(.system(size: 12, weight: .bold).monospacedDigit())
+                            .foregroundStyle(CockpitTheme.accentGreen)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(CockpitTheme.surfaceElevated)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
             if isCompactLandscapeSidebar {
@@ -19,21 +43,21 @@ struct CyclingHUDView: View {
         }
     }
 
-    // MARK: - Penalty Alert Banner
+    // MARK: - Penalty / Reward Alert Banner
 
-    private var penaltyBanner: some View {
+    private func resistanceBanner(state: ResistancePenaltyState, isReward: Bool) -> some View {
         VStack(spacing: 5) {
             HStack(spacing: 8) {
-                Image(systemName: "flame.fill")
+                Image(systemName: isReward ? "gift.fill" : "flame.fill")
                     .foregroundStyle(.white)
                     .font(.system(size: 15, weight: .bold))
-                Text(ble.penaltyState.message)
+                Text(state.message)
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer()
-                Text("\(ble.penaltyState.remainingSeconds)s")
+                Text("\(state.remainingSeconds)s")
                     .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -46,7 +70,7 @@ struct CyclingHUDView: View {
                     Capsule().fill(Color.white.opacity(0.25))
                     Capsule()
                         .fill(Color.white)
-                        .frame(width: max(4, geo.size.width * ble.penaltyState.progress))
+                        .frame(width: max(4, geo.size.width * state.progress))
                 }
             }
             .frame(height: 4)
@@ -55,7 +79,9 @@ struct CyclingHUDView: View {
         .padding(.vertical, 8)
         .background(
             LinearGradient(
-                colors: [CockpitTheme.accentRed, Color(red: 0.96, green: 0.45, blue: 0.18)],
+                colors: isReward
+                    ? [CockpitTheme.accentGreen, Color(red: 0.10, green: 0.62, blue: 0.45)]
+                    : [CockpitTheme.accentRed, Color(red: 0.96, green: 0.45, blue: 0.18)],
                 startPoint: .leading,
                 endPoint: .trailing
             )
@@ -286,14 +312,14 @@ struct CyclingHUDView: View {
                     if ble.controlMode == .erg {
                         Text("目标 \(ble.effectiveTargetWatts)W")
                             .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
-                            .foregroundStyle(ble.penaltyState.isActive ? CockpitTheme.accentRed : .white)
+                            .foregroundStyle(ble.penaltyState.isActive ? CockpitTheme.accentRed : (ble.rewardState.isActive ? CockpitTheme.accentGreen : .white))
                         Text(PowerZone.zone(for: ble.effectiveTargetWatts, ftp: ble.settings.ftpWatts).title)
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(CockpitTheme.textSecondary)
                     } else {
                         Text(String(format: "坡度 %.1f%%", ble.effectiveSimGrade))
                             .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
-                            .foregroundStyle(ble.penaltyState.isActive ? CockpitTheme.accentRed : .white)
+                            .foregroundStyle(ble.penaltyState.isActive ? CockpitTheme.accentRed : (ble.rewardState.isActive ? CockpitTheme.accentGreen : .white))
                         Text("X2Max 阻力模拟")
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(CockpitTheme.textSecondary)

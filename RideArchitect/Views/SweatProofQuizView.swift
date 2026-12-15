@@ -108,7 +108,7 @@ struct SweatProofQuizView: View {
                         HStack(spacing: 6) {
                             Image(systemName: isRight ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                                 .foregroundStyle(isRight ? CockpitTheme.accentGreen : CockpitTheme.accentRed)
-                            Text(isRight ? "回答正确！保持节奏继续踩踏" : wrongFeedbackText)
+                            Text(isRight ? correctFeedbackText : wrongFeedbackText)
                                 .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(isRight ? CockpitTheme.accentGreen : CockpitTheme.accentRed)
                         }
@@ -146,6 +146,16 @@ struct SweatProofQuizView: View {
                 }
             }
         }
+    }
+
+    private var correctFeedbackText: String {
+        if ble.rewardState.isActive {
+            return ble.rewardState.message
+        }
+        if ble.settings.rewardEnabled && ble.correctStreak > 0 {
+            return "回答正确！已连对 \(ble.correctStreak)/\(ble.settings.rewardStreakRequired) 题"
+        }
+        return "回答正确！保持节奏继续踩踏"
     }
 
     private var wrongFeedbackText: String {

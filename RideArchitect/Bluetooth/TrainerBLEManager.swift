@@ -28,22 +28,57 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     @Published var baseTargetWatts: Int = 135
     @Published var baseSimGrade: Double = 1.0
     @Published var penaltyState: ResistancePenaltyState = ResistancePenaltyState()
+    @Published var rewardState: ResistancePenaltyState = ResistancePenaltyState()
+    @Published var correctStreak: Int = 0
+    @Published var lastHRClosedLoopAdjustment: String? = nil
     @Published var lastStatusBanner: String? = nil
 
     @Published var settings: UserTrainingSettings {
         didSet {
             saveSettings()
             applyIdleTimerPreference()
+            // Evaluate promptly when the loop is switched on instead of
+            // waiting for the next 10-second tick.
+            if settings.hrClosedLoopEnabled && !oldValue.hrClosedLoopEnabled {
+                evaluateHRClosedLoop()
+            }
         }
     }
 
-    // Effective live resistance targets (base + active penalty)
+    // Effective live resistance targets (base + penalty/reward offset).
+    // Penalty and reward never stack: triggering one clears the other
+    // (later trigger wins), so at most one offset is ever non-zero.
     var effectiveTargetWatts: Int {
-        min(2000, max(40, baseTargetWatts + (penaltyState.isActive ? penaltyState.addedWatts : 0)))
+        let offset = (penaltyState.isActive ? penaltyState.addedWatts : 0)
+            + (rewardState.isActive ? rewardState.addedWatts : 0)
+        return min(2000, max(40, baseTargetWatts + offset))
     }
 
     var effectiveSimGrade: Double {
-        min(18.0, max(-10.0, baseSimGrade + (penaltyState.isActive ? penaltyState.addedGrade : 0.0)))
+        let offset = (penaltyState.isActive ? penaltyState.addedGrade : 0.0)
+            + (rewardState.isActive ? rewardState.addedGrade : 0.0)
+        return min(18.0, max(-10.0, baseSimGrade + offset))
+    }
+
+    /// One-line HR closed-loop status for the HUD.
+    var hrClosedLoopStatusText: String? {
+        guard settings.hrClosedLoopEnabled else { return nil }
+        let low = min(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let high = max(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let base = "心率闭环 \(low)-\(high) · 目标 \(baseTargetWatts)W"
+        if penaltyState.isActive || rewardState.isActive {
+            return base + " · 惩罚/奖励期间暂停"
+        }
+        if controlMode != .erg {
+            return base + " · 仅 ERG 模式生效"
+        }
+        if telemetry.heartRate <= 0 || !Self.isFresh(lastHeartRateUpdateAt, within: 5.0) {
+            return base + " · 等待心率数据"
+        }
+        if let lastHRClosedLoopAdjustment {
+            return base + " · " + lastHRClosedLoopAdjustment
+        }
+        return base
     }
 
     var currentPowerZone: PowerZone {
@@ -114,6 +149,8 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     private var recentPowerSamples: [Int] = []
     private var sessionTimer: Timer?
     private var penaltyTimer: Timer?
+    private var rewardTimer: Timer?
+    private var hrClosedLoopTimer: Timer?
     private var simulationTimer: Timer?
     private var simulationTickCount: Int = 0
 
@@ -134,6 +171,7 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         self.controlMode = settings.controlMode
         self.centralManager = CBCentralManager(delegate: self, queue: .main)
         startTelemetryWatchdog()
+        startHRClosedLoopTimer()
     }
 
     // MARK: - Persistence & Screen Wake
@@ -325,7 +363,10 @@ final class TrainerBLEManager: NSObject, ObservableObject {
 
     func resetSession() {
         pauseSession()
-        clearResistancePenalty(restoreTarget: true)
+        clearResistancePenalty(restoreTarget: false)
+        clearResistanceReward(restoreTarget: true)
+        correctStreak = 0
+        lastHRClosedLoopAdjustment = nil
         telemetry = CyclingTelemetry()
         recentPowerSamples.removeAll()
         // Re-baseline FTMS distance: keep the last raw cumulative value so
@@ -509,7 +550,11 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     // MARK: - Quiz Wrong-Answer Resistance Penalty Linkage
 
     func triggerWrongAnswerPenalty() {
+        correctStreak = 0
         guard settings.penaltyEnabled else { return }
+        // Penalty and reward never stack: the later trigger wins, so a
+        // wrong answer cancels any active reward before adding resistance.
+        clearResistanceReward(restoreTarget: false)
 
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.warning)
@@ -556,9 +601,128 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         generator.notificationOccurred(.success)
 
         if penaltyState.isActive {
-            clearResistancePenalty(restoreTarget: true)
+            clearResistancePenalty(restoreTarget: false)
             lastStatusBanner = "答对啦！阻力已恢复平稳输出"
+            applyCurrentResistanceToTrainer()
         }
+
+        guard settings.rewardEnabled else {
+            correctStreak = 0
+            return
+        }
+        correctStreak += 1
+        if correctStreak >= max(1, settings.rewardStreakRequired) {
+            // Streak resets on trigger so the next reward must be earned
+            // with a fresh run of correct answers.
+            correctStreak = 0
+            triggerStreakReward()
+        }
+    }
+
+    /// Consecutive-correct reward: temporarily lowers resistance.
+    /// Mirrors the penalty state machine with a negative offset; triggering
+    /// it clears any active penalty first (later trigger wins, no stacking).
+    private func triggerStreakReward() {
+        clearResistancePenalty(restoreTarget: false)
+        rewardTimer?.invalidate()
+
+        let duration = settings.rewardDurationSeconds
+        if controlMode == .erg {
+            rewardState = ResistancePenaltyState(
+                isActive: true,
+                remainingSeconds: duration,
+                totalSeconds: duration,
+                addedWatts: -settings.rewardWattsDelta,
+                addedGrade: 0,
+                message: "连对奖励！降阻 -\(settings.rewardWattsDelta)W（目标 \(effectiveTargetWattsForReward())W）"
+            )
+        } else {
+            rewardState = ResistancePenaltyState(
+                isActive: true,
+                remainingSeconds: duration,
+                totalSeconds: duration,
+                addedWatts: 0,
+                addedGrade: -settings.rewardGradeDelta,
+                message: String(format: "连对奖励！坡度 -%.1f%%，轻松踩", settings.rewardGradeDelta)
+            )
+        }
+        lastStatusBanner = rewardState.message
+        applyCurrentResistanceToTrainer()
+
+        rewardTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.rewardState.remainingSeconds > 1 {
+                    self.rewardState.remainingSeconds -= 1
+                } else {
+                    self.clearResistanceReward(restoreTarget: true)
+                }
+            }
+        }
+    }
+
+    private func effectiveTargetWattsForReward() -> Int {
+        min(2000, max(40, baseTargetWatts - settings.rewardWattsDelta))
+    }
+
+    func clearResistanceReward(restoreTarget: Bool) {
+        rewardTimer?.invalidate()
+        rewardTimer = nil
+        let wasActive = rewardState.isActive
+        rewardState = ResistancePenaltyState()
+        if wasActive && restoreTarget {
+            applyCurrentResistanceToTrainer()
+        }
+    }
+
+    // MARK: - Heart-Rate Closed-Loop ERG Control
+
+    private func startHRClosedLoopTimer() {
+        hrClosedLoopTimer?.invalidate()
+        // HR responds slowly to power changes; evaluating every ~10 s
+        // avoids oscillation from chasing second-by-second noise.
+        hrClosedLoopTimer = Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.evaluateHRClosedLoop()
+            }
+        }
+    }
+
+    /// Nudge the ERG base target so heart rate stays inside the configured
+    /// band. Step is proportional to the deviation (1 W per bpm) capped at
+    /// 10 W per evaluation; base target is clamped to 50...400 W.
+    /// Paused while a penalty/reward offset is active (it resumes from the
+    /// adjusted base afterwards) and when HR data is stale/disconnected.
+    private func evaluateHRClosedLoop() {
+        guard settings.hrClosedLoopEnabled,
+              controlMode == .erg,
+              !penaltyState.isActive,
+              !rewardState.isActive,
+              isSimulationMode || (isTrainerConnected && isFTMSControlReady),
+              telemetry.heartRate > 0,
+              Self.isFresh(lastHeartRateUpdateAt, within: 5.0) else { return }
+
+        let low = min(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let high = max(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        guard low < high else { return }
+        let hr = telemetry.heartRate
+
+        let delta: Int
+        if hr < low {
+            delta = min(10, low - hr)
+        } else if hr > high {
+            delta = -min(10, hr - high)
+        } else {
+            return // Inside the band: hold steady.
+        }
+
+        let oldTarget = baseTargetWatts
+        let newTarget = max(50, min(400, oldTarget + delta))
+        guard newTarget != oldTarget else { return }
+        baseTargetWatts = newTarget
+        settings.defaultTargetWatts = newTarget
+        lastHRClosedLoopAdjustment = "目标 \(oldTarget)→\(newTarget)W（心率 \(hr)）"
+        applyCurrentResistanceToTrainer()
     }
 
     func clearResistancePenalty(restoreTarget: Bool) {
@@ -630,7 +794,7 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         let power = max(0, Int((targetW + wave + jitter).rounded()))
 
         // Cadence naturally dips slightly during climb/penalty spikes
-        let baseCadence = penaltyState.isActive ? 78.0 : 86.0
+        let baseCadence = penaltyState.isActive ? 78.0 : (rewardState.isActive ? 90.0 : 86.0)
         let cadence = max(55.0, min(110.0, baseCadence + Double.random(in: -2.5...2.5)))
 
         // Approximate flat indoor speed from power
@@ -645,6 +809,9 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         telemetry.cadence = (cadence * 10).rounded() / 10
         telemetry.speedKmh = (speedKmh * 10).rounded() / 10
         telemetry.heartRate = max(65, min(195, Int(smoothedHR.rounded())))
+        // Simulated HR tracks power, so the closed loop is demonstrable
+        // without hardware; stamp freshness like a real HR strap would.
+        lastHeartRateUpdateAt = Date()
     }
 
     /// FTMS total distance is cumulative since trainer power-on (uint24
