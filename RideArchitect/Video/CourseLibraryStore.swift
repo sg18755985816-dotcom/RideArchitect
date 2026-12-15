@@ -161,14 +161,6 @@ final class CourseLibraryStore: ObservableObject {
         saveCourses()
     }
 
-    func updateSegmentKeyword(courseId: UUID, segmentId: UUID, keyword: String) {
-        guard let cIdx = courses.firstIndex(where: { $0.id == courseId }),
-              let sIdx = courses[cIdx].segments.firstIndex(where: { $0.id == segmentId }) else { return }
-        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        courses[cIdx].segments[sIdx].customKeyword = trimmed.isEmpty ? nil : trimmed
-        saveCourses()
-    }
-
     func markSegmentWatched(courseId: UUID, segmentId: UUID) {
         guard let cIdx = courses.firstIndex(where: { $0.id == courseId }),
               let sIdx = courses[cIdx].segments.firstIndex(where: { $0.id == segmentId }) else { return }

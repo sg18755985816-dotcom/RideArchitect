@@ -3,13 +3,11 @@ import CoreBluetooth
 
 struct DeviceSettingsView: View {
     @EnvironmentObject var ble: TrainerBLEManager
-    @EnvironmentObject var questionBank: QuestionBankStore
     @Environment(\.dismiss) private var dismiss
     @State private var fitExportURL: URL?
     @State private var showFITShareSheet: Bool = false
 
     var isSheetMode: Bool = false
-    @State private var unlockPassword: String = ""
 
     var body: some View {
         ZStack {
@@ -30,7 +28,6 @@ struct DeviceSettingsView: View {
                     }
 
                     bluetoothConnectionCard
-                    shanganzhiServerCard
                     simulationModeCard
                     penaltyLinkageCard
                     rewardLinkageCard
@@ -238,107 +235,6 @@ struct DeviceSettingsView: View {
         .padding(10)
         .background(CockpitTheme.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-
-    // MARK: - ShangAnZhi Remote Question Bank Server Card
-
-    private var shanganzhiServerCard: some View {
-        VStack(alignment: .leading, spacing: 11) {
-            Toggle(isOn: $ble.settings.useRemoteQuestionBank) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Label("接入「上岸志」在线架构师题库", systemImage: "server.rack")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text("拉取 13 章海量历年真题与 2026 模拟题，作答与错题本双向实时同步")
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(CockpitTheme.textSecondary)
-                }
-            }
-            .tint(CockpitTheme.accentCyan)
-
-            if ble.settings.useRemoteQuestionBank {
-                Divider().overlay(CockpitTheme.border)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("上岸志后端服务器地址")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(CockpitTheme.textSecondary)
-
-                    TextField("http://124.70.89.149:8080", text: $ble.settings.shanganzhiServerURL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .font(.system(size: 13.5, design: .monospaced))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .frame(height: 40)
-                        .background(CockpitTheme.surfaceElevated)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(questionBank.isRemoteConnected ? CockpitTheme.accentGreen : CockpitTheme.accentAmber)
-                        .frame(width: 8, height: 8)
-                    Text(questionBank.remoteConnectionStatus)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(questionBank.isRemoteConnected ? CockpitTheme.accentGreen : CockpitTheme.textSecondary)
-                    Spacer()
-                }
-
-                Button {
-                    Task {
-                        await questionBank.testAndRefreshRemote(
-                            baseURL: ble.settings.shanganzhiServerURL,
-                            useRemote: true
-                        )
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        if questionBank.isLoadingRemote {
-                            ProgressView().tint(.black).scaleEffect(0.8)
-                        } else {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                        }
-                        Text(questionBank.isLoadingRemote ? "正在连接..." : "保存并测试连接（刷新 13 章题库）")
-                    }
-                    .font(.system(size: 13.5, weight: .heavy))
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 42)
-                    .background(CockpitTheme.accentCyan)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .disabled(questionBank.isLoadingRemote)
-
-                if questionBank.needsPasswordUnlock {
-                    HStack(spacing: 8) {
-                        SecureField("输入上岸志访问口令解锁", text: $unlockPassword)
-                            .padding(.horizontal, 10)
-                            .frame(height: 38)
-                            .background(CockpitTheme.surfaceElevated)
-                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                            .foregroundStyle(.white)
-                        Button("解锁") {
-                            Task {
-                                let ok = await questionBank.unlockRemoteServer(
-                                    baseURL: ble.settings.shanganzhiServerURL,
-                                    password: unlockPassword
-                                )
-                                if ok { unlockPassword = "" }
-                            }
-                        }
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 14)
-                        .frame(height: 38)
-                        .background(CockpitTheme.accentAmber)
-                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    }
-                }
-            }
-        }
-        .cockpitCard(cornerRadius: 16, padding: 14)
     }
 
     // MARK: - Simulator Toggle Card

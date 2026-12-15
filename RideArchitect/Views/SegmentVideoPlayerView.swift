@@ -184,6 +184,10 @@ struct SegmentVideoPlayerCard: View {
     let segment: VideoSegment
     let totalSegments: Int
     let isCompactLandscape: Bool
+    /// Landscape split layout: let the video surface expand to fill the
+    /// available height (letterboxed by resizeAspect) instead of sizing
+    /// itself purely from the 16:9 width.
+    var fillsAvailableHeight: Bool = false
     var onStartQuizNow: () -> Void
 
     @State private var isScrubbing: Bool = false
@@ -193,14 +197,21 @@ struct SegmentVideoPlayerCard: View {
         VStack(spacing: 8) {
             // Video Viewport
             ZStack(alignment: .topLeading) {
-                RawVideoSurfaceView(player: controller.player)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.black)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .onTapGesture {
-                        controller.togglePlayPause()
+                Group {
+                    if fillsAvailableHeight {
+                        RawVideoSurfaceView(player: controller.player)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        RawVideoSurfaceView(player: controller.player)
+                            .aspectRatio(16 / 9, contentMode: .fit)
+                            .frame(maxWidth: .infinity)
                     }
+                }
+                .background(Color.black)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .onTapGesture {
+                    controller.togglePlayPause()
+                }
 
                 // Top Segment & Knowledge Domain Overlay Pill
                 HStack(spacing: 6) {
@@ -249,6 +260,7 @@ struct SegmentVideoPlayerCard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: fillsAvailableHeight ? .infinity : nil)
 
             // Segment-Local Scrubber Bar
             HStack(spacing: 8) {
@@ -338,6 +350,7 @@ struct SegmentVideoPlayerCard: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: fillsAvailableHeight ? .infinity : nil)
         .cockpitCard(cornerRadius: 16, padding: 10)
     }
 }
