@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct RootTabView: View {
+    @EnvironmentObject var ble: TrainerBLEManager
+    @EnvironmentObject var questionBank: QuestionBankStore
+
     @State private var selectedTab: Int = 0
     @State private var activeQuizSession: QuizRunSession? = nil
 
@@ -43,5 +46,13 @@ struct RootTabView: View {
         }
         .tint(CockpitTheme.accentCyan)
         .preferredColorScheme(.dark)
+        .task {
+            if ble.settings.useRemoteQuestionBank {
+                await questionBank.testAndRefreshRemote(
+                    baseURL: ble.settings.shanganzhiServerURL,
+                    useRemote: true
+                )
+            }
+        }
     }
 }

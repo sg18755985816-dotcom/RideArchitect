@@ -317,6 +317,8 @@ struct CourseDetailView: View {
     @Binding var activeQuizSession: QuizRunSession?
 
     @State private var showDeleteConfirm: Bool = false
+    @State private var editingKeywordSegment: VideoSegment? = nil
+    @State private var keywordDraft: String = ""
 
     private var course: VideoCourse? {
         courseStore.courses.first(where: { $0.id == courseId })
@@ -426,6 +428,23 @@ struct CourseDetailView: View {
             }
             Button("取消", role: .cancel) {}
         }
+        .alert("设置本节精准出题关键词", isPresented: Binding(
+            get: { editingKeywordSegment != nil },
+            set: { if !$0 { editingKeywordSegment = nil } }
+        )) {
+            TextField("例如：ATAM、Redis、事务、UML（留空按整章出题）", text: $keywordDraft)
+            Button("保存") {
+                if let seg = editingKeywordSegment {
+                    courseStore.updateSegmentKeyword(courseId: courseId, segmentId: seg.id, keyword: keywordDraft)
+                }
+                editingKeywordSegment = nil
+            }
+            Button("取消", role: .cancel) {
+                editingKeywordSegment = nil
+            }
+        } message: {
+            Text("看完本节短视频后，将优先从上岸志题库中精准抽取包含该关键词的架构师题目。")
+        }
     }
 
     private func segmentDetailRow(course: VideoCourse, index: Int, segment: VideoSegment) -> some View {
@@ -463,7 +482,7 @@ struct CourseDetailView: View {
             }
 
             HStack(spacing: 8) {
-                // Per-Segment Chapter Binding Override
+                // Per-Segment Chapter Binding Override (13 ShangAnZhi Chapters)
                 Menu {
                     ForEach(ArchitectCategory.allCases) { cat in
                         Button(cat.title) {
@@ -475,13 +494,31 @@ struct CourseDetailView: View {
                         Circle()
                             .fill(segment.category.accentColor)
                             .frame(width: 7, height: 7)
-                        Text("考题章节：\(segment.category.shortTitle)")
+                        Text(segment.category.shortTitle)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.white)
                         Image(systemName: "chevron.down")
                             .font(.system(size: 9))
                             .foregroundStyle(CockpitTheme.textSecondary)
                     }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(CockpitTheme.surfaceElevated)
+                    .clipShape(Capsule())
+                }
+
+                // Per-Segment Keyword Override
+                Button {
+                    keywordDraft = segment.customKeyword ?? ""
+                    editingKeywordSegment = segment
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 10))
+                        Text(segment.customKeyword ?? "关键词")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(segment.customKeyword != nil ? CockpitTheme.accentAmber : CockpitTheme.textSecondary)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(CockpitTheme.surfaceElevated)
@@ -496,7 +533,7 @@ struct CourseDetailView: View {
                         await courseStore.exportSegmentToMP4(courseId: course.id, segmentId: segment.id)
                     }
                 } label: {
-                    Label(segment.exportedClipFilename != nil ? "已导出MP4" : "导出独立MP4", systemImage: "square.and.arrow.down")
+                    Label(segment.exportedClipFilename != nil ? "已导出" : "导出MP4", systemImage: "square.and.arrow.down")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(segment.exportedClipFilename != nil ? CockpitTheme.accentGreen : CockpitTheme.textSecondary)
                 }

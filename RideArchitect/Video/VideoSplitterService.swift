@@ -293,15 +293,16 @@ enum VideoSplitterService {
             title: "第 1 节 · 软件架构风格与 ATAM 评估 (演示12秒)",
             startTime: 0,
             endTime: 12,
-            category: .architectureStyle
+            category: .ch06ArchitectureEval,
+            customKeyword: "ATAM"
         )
         let seg2 = VideoSegment(
             id: UUID(),
             index: 2,
-            title: "第 2 节 · 分布式事务与高并发缓存 (演示12秒)",
+            title: "第 2 节 · 系统架构核心与分布式高并发 (演示12秒)",
             startTime: 12,
             endTime: 24,
-            category: .distributedHighConcurrency
+            category: .ch05ArchitectureCore
         )
 
         return VideoCourse(
@@ -310,7 +311,7 @@ enum VideoSplitterService {
             localFilename: filename,
             totalDuration: Double(totalSeconds),
             targetClipMinutes: 7,
-            defaultCategory: .architectureStyle,
+            defaultCategory: .ch05ArchitectureCore,
             segments: [seg1, seg2],
             importedAt: Date(),
             lastPlayedSegmentIndex: 0,

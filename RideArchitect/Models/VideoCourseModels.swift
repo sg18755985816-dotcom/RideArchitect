@@ -11,6 +11,7 @@ struct VideoSegment: Identifiable, Codable, Equatable {
     let startTime: Double // seconds
     let endTime: Double   // seconds
     var category: ArchitectCategory
+    var customKeyword: String? = nil
     var isWatched: Bool = false
     var quizCompleted: Bool = false
     var lastQuizCorrect: Int = 0

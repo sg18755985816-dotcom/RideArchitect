@@ -26,6 +26,19 @@ struct RideStudyView: View {
                 } else {
                     portraitContent
                 }
+
+                if questionBank.isFetchingQuiz {
+                    Color.black.opacity(0.45).ignoresSafeArea()
+                    VStack(spacing: 10) {
+                        ProgressView().tint(CockpitTheme.accentCyan).scaleEffect(1.2)
+                        Text("正在从上岸志拉取本节对应考题...")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    .padding(20)
+                    .background(CockpitTheme.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
             }
             .onAppear {
                 wireSegmentCompletion()
@@ -154,16 +167,36 @@ struct RideStudyView: View {
                 }
             },
             onRetryMoreQuestions: {
-                let category = quiz.questions.first?.category ?? .architectureStyle
-                let fresh = questionBank.questions(for: category, count: ble.settings.questionsPerSegment)
-                activeQuizSession = QuizRunSession(
-                    title: quiz.title,
-                    subtitle: "巩固加练 · \(category.title)",
-                    questions: fresh,
-                    sourceCourseId: quiz.sourceCourseId,
-                    sourceSegmentId: quiz.sourceSegmentId,
-                    hasNextVideoSegment: quiz.hasNextVideoSegment
-                )
+                let exclude = quiz.questions.compactMap { $0.remoteId }
+                Task {
+                    let result = await questionBank.fetchQuizQuestions(
+                        baseURL: ble.settings.shanganzhiServerURL,
+                        useRemote: ble.settings.useRemoteQuestionBank,
+                        category: quiz.retryCategory ?? quiz.questions.first?.category,
+                        moduleNameOverride: quiz.retryModuleName,
+                        subtopicPrefix: quiz.retrySubtopicPrefix,
+                        sourceType: questionBank.selectedSourceType,
+                        onlyWrong: quiz.retryOnlyWrong,
+                        keyword: quiz.retryKeyword,
+                        count: max(quiz.questions.count, ble.settings.questionsPerSegment),
+                        excludeRemoteIds: exclude
+                    )
+                    guard !result.questions.isEmpty else { return }
+                    activeQuizSession = QuizRunSession(
+                        title: quiz.title,
+                        subtitle: "巩固加练 · 跳过已刷题",
+                        questions: result.questions,
+                        sourceCourseId: quiz.sourceCourseId,
+                        sourceSegmentId: quiz.sourceSegmentId,
+                        hasNextVideoSegment: quiz.hasNextVideoSegment,
+                        usedRemoteBank: result.usedRemote,
+                        retryCategory: quiz.retryCategory,
+                        retryModuleName: quiz.retryModuleName,
+                        retrySubtopicPrefix: quiz.retrySubtopicPrefix,
+                        retryKeyword: quiz.retryKeyword,
+                        retryOnlyWrong: quiz.retryOnlyWrong
+                    )
+                }
             },
             onCloseQuiz: {
                 activeQuizSession = nil
@@ -349,15 +382,21 @@ struct RideStudyView: View {
                     .disabled(courseStore.isImporting)
 
                     Button {
-                        let qs = questionBank.randomMixedQuestions(count: ble.settings.questionsPerSegment)
-                        activeQuizSession = QuizRunSession(
-                            title: "全科随机刷题骑行",
-                            subtitle: "软考高级·系统架构设计师 混合冲刺",
-                            questions: qs,
-                            sourceCourseId: nil,
-                            sourceSegmentId: nil,
-                            hasNextVideoSegment: false
-                        )
+                        Task {
+                            let result = await questionBank.fetchQuizQuestions(
+                                baseURL: ble.settings.shanganzhiServerURL,
+                                useRemote: ble.settings.useRemoteQuestionBank,
+                                sourceType: questionBank.selectedSourceType,
+                                count: max(5, ble.settings.questionsPerSegment)
+                            )
+                            guard !result.questions.isEmpty else { return }
+                            activeQuizSession = QuizRunSession(
+                                title: "全科随机刷题骑行",
+                                subtitle: result.usedRemote ? "上岸志 13 章在线题库 · 未做优先" : "软考高级·系统架构设计师 离线精选",
+                                questions: result.questions,
+                                usedRemoteBank: result.usedRemote
+                            )
+                        }
                     } label: {
                         Label("先不看视频，直接边骑边刷真题", systemImage: "bolt.fill")
                             .font(.system(size: 14, weight: .semibold))
@@ -406,18 +445,31 @@ struct RideStudyView: View {
     }
 
     private func launchQuizForSegment(course: VideoCourse, segment: VideoSegment) {
-        let questions = questionBank.questions(
-            for: segment.category,
-            count: ble.settings.questionsPerSegment
-        )
         let hasNext = (courseStore.activeSegmentIndex + 1) < course.segments.count
-        activeQuizSession = QuizRunSession(
-            title: segment.title,
-            subtitle: "对应章节：\(segment.category.title)",
-            questions: questions,
-            sourceCourseId: course.id,
-            sourceSegmentId: segment.id,
-            hasNextVideoSegment: hasNext
-        )
+        Task {
+            let result = await questionBank.fetchQuizQuestions(
+                baseURL: ble.settings.shanganzhiServerURL,
+                useRemote: ble.settings.useRemoteQuestionBank,
+                category: segment.category,
+                moduleNameOverride: segment.category.apiModuleName,
+                sourceType: questionBank.selectedSourceType,
+                keyword: segment.customKeyword,
+                count: ble.settings.questionsPerSegment
+            )
+            guard !result.questions.isEmpty else { return }
+            let kwSuffix = segment.customKeyword.map { " · 关键词「\($0)」" } ?? ""
+            activeQuizSession = QuizRunSession(
+                title: segment.title,
+                subtitle: "对应章节：\(segment.category.title)\(kwSuffix)",
+                questions: result.questions,
+                sourceCourseId: course.id,
+                sourceSegmentId: segment.id,
+                hasNextVideoSegment: hasNext,
+                usedRemoteBank: result.usedRemote,
+                retryCategory: segment.category,
+                retryModuleName: segment.category.apiModuleName,
+                retryKeyword: segment.customKeyword
+            )
+        }
     }
 }

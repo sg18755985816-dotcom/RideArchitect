@@ -137,8 +137,30 @@ struct UserTrainingSettings: Codable, Equatable {
     var preferredClipMinutes: Int = 7
     var keepScreenAwake: Bool = true
     var wheelCircumferenceMM: Int = 2105 // 700x25c default
+    var shanganzhiServerURL: String = "http://124.70.89.149:8080"
+    var useRemoteQuestionBank: Bool = true
 
     var z2SuggestedWatts: Int {
         Int(Double(ftpWatts) * 0.68)
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        ftpWatts = try c.decodeIfPresent(Int.self, forKey: .ftpWatts) ?? 200
+        defaultTargetWatts = try c.decodeIfPresent(Int.self, forKey: .defaultTargetWatts) ?? 135
+        defaultSimGrade = try c.decodeIfPresent(Double.self, forKey: .defaultSimGrade) ?? 1.0
+        controlMode = try c.decodeIfPresent(TrainerControlMode.self, forKey: .controlMode) ?? .erg
+        penaltyEnabled = try c.decodeIfPresent(Bool.self, forKey: .penaltyEnabled) ?? true
+        penaltyWattsDelta = try c.decodeIfPresent(Int.self, forKey: .penaltyWattsDelta) ?? 30
+        penaltyGradeDelta = try c.decodeIfPresent(Double.self, forKey: .penaltyGradeDelta) ?? 4.0
+        penaltyDurationSeconds = try c.decodeIfPresent(Int.self, forKey: .penaltyDurationSeconds) ?? 15
+        questionsPerSegment = try c.decodeIfPresent(Int.self, forKey: .questionsPerSegment) ?? 4
+        preferredClipMinutes = try c.decodeIfPresent(Int.self, forKey: .preferredClipMinutes) ?? 7
+        keepScreenAwake = try c.decodeIfPresent(Bool.self, forKey: .keepScreenAwake) ?? true
+        wheelCircumferenceMM = try c.decodeIfPresent(Int.self, forKey: .wheelCircumferenceMM) ?? 2105
+        shanganzhiServerURL = try c.decodeIfPresent(String.self, forKey: .shanganzhiServerURL) ?? "http://124.70.89.149:8080"
+        useRemoteQuestionBank = try c.decodeIfPresent(Bool.self, forKey: .useRemoteQuestionBank) ?? true
     }
 }

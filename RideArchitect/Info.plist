@@ -24,6 +24,11 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>需要蓝牙权限以连接智骑 X2Max 智能骑行台和蓝牙心率带，实时读取功率、踏频、速度、心率并支持 ERG 恒定功率控阻。</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>

@@ -13,6 +13,7 @@
 		24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */; };
 		8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */; };
 		D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865D15235C1C083E720FB998 /* QuestionBankStore.swift */; };
+		CEC8414C2D059ACB7E3425AD /* ShangAnZhiAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */; };
 		B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */; };
 		0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11405124233963D5BE26CED8 /* CourseLibraryStore.swift */; };
 		9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */; };
@@ -47,6 +48,7 @@
 		33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExamModels.swift"; sourceTree = "<group>"; };
 		F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoCourseModels.swift"; sourceTree = "<group>"; };
 		865D15235C1C083E720FB998 /* QuestionBankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionBankStore.swift"; sourceTree = "<group>"; };
+		2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShangAnZhiAPIClient.swift"; sourceTree = "<group>"; };
 		B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectApp.swift"; sourceTree = "<group>"; };
 		11405124233963D5BE26CED8 /* CourseLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseLibraryStore.swift"; sourceTree = "<group>"; };
 		86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoSplitterService.swift"; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 			isa = PBXGroup;
 			children = (
 				865D15235C1C083E720FB998 /* QuestionBankStore.swift */,
+				2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */,
 			);
 			path = Quiz;
 			sourceTree = "<group>";
@@ -294,6 +297,7 @@
 				24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */,
 				8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */,
 				D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */,
+				CEC8414C2D059ACB7E3425AD /* ShangAnZhiAPIClient.swift in Sources */,
 				B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */,
 				0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */,
 				9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */,
