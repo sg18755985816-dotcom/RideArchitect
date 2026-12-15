@@ -5,9 +5,6 @@ final class BLEPacketParserTests: XCTestCase {
 
     func testParseFTMSIndoorBikeData_SpeedCadencePower() {
         // Flags: 0x0044 -> Bit 0 = 0 (Speed present), Bit 2 = 1 (Cadence present), Bit 6 = 1 (Power present)
-        // Speed: 3250 -> 32.50 km/h (0xB2, 0x0C)
-        // Cadence: 180 -> 90.0 RPM (0xB4, 0x00)
-        // Power: 215 W (0xD7, 0x00)
         let bytes: [UInt8] = [0x44, 0x00, 0xB2, 0x0C, 0xB4, 0x00, 0xD7, 0x00]
         let packet = BLEPacketParser.parseFTMSIndoorBikeData(Data(bytes))
 
@@ -26,7 +23,6 @@ final class BLEPacketParserTests: XCTestCase {
     }
 
     func testFTMSSetTargetPowerCommand() {
-        // 180W = 0x00B4 -> [0x05, 0xB4, 0x00]
         let cmd = BLEPacketParser.ftmsSetTargetPowerCommand(watts: 180)
         XCTAssertEqual([UInt8](cmd), [0x05, 0xB4, 0x00])
     }
@@ -35,7 +31,7 @@ final class BLEPacketParserTests: XCTestCase {
         let segments = VideoSplitterService.buildBalancedSegments(
             totalDuration: 45 * 60,
             targetMinutes: 7,
-            defaultCategory: .distributedHighConcurrency,
+            defaultCategory: .ch05ArchitectureCore,
             courseTitle: "分布式高并发架构精讲"
         )
         XCTAssertEqual(segments.count, 6)
@@ -45,6 +41,15 @@ final class BLEPacketParserTests: XCTestCase {
         }
         XCTAssertEqual(segments.first?.startTime ?? -1, 0, accuracy: 0.01)
         XCTAssertEqual(segments.last?.endTime ?? -1, 45 * 60, accuracy: 0.01)
+    }
+
+    func testRichContentParser_ExtractsImagesAndPlainText() {
+        let html = "<p>某系统结构如图所示：<img src=\"/90-图片/arch01.png\"/>请问采用哪种风格？</p>"
+        let imgs = RichContentParser.extractImageURLs(from: html, baseURL: "http://124.70.89.149:8080/")
+        XCTAssertEqual(imgs, ["http://124.70.89.149:8080/90-图片/arch01.png"])
+
+        let clean = RichContentParser.plainText(from: html)
+        XCTAssertEqual(clean, "某系统结构如图所示：请问采用哪种风格？")
     }
 }
 

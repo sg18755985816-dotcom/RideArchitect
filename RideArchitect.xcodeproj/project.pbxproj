@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		38A473F1D4B70E9133A0739E /* BLEPacketParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1023E034C0FE86D5B09C554 /* BLEPacketParser.swift */; };
 		DC579BE1793461D418D72EF6 /* TrainerBLEManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C660BB003F7AB2008E72D5A6 /* TrainerBLEManager.swift */; };
+		CCDB4DA6CEA2E6F8A773C291 /* FITActivityEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8580C1610EEF31B241085508 /* FITActivityEncoder.swift */; };
 		A98EAA217365DADC1A449CEC /* CyclingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687A2BD3FD84F202D5171707 /* CyclingModels.swift */; };
 		24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */; };
 		8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */; };
 		D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865D15235C1C083E720FB998 /* QuestionBankStore.swift */; };
+		CEC8414C2D059ACB7E3425AD /* ShangAnZhiAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */; };
 		B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */; };
 		0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11405124233963D5BE26CED8 /* CourseLibraryStore.swift */; };
 		9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */; };
@@ -28,7 +30,6 @@
 		BCC31A80CF0E56D58BBD0C42 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A57E144C262049AA45867930 /* Assets.xcassets */; };
 		1CF4B2082B9E07A468397C55 /* architect_questions.json in Resources */ = {isa = PBXBuildFile; fileRef = 5EAE383DABA292A8349CA3E2 /* architect_questions.json */; };
 		047E6FDD40450CA7E9E19AA2 /* RideArchitectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */; };
-		AD163FCAA395CFDF64F78395 /* FITActivityEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,10 +45,12 @@
 /* Begin PBXFileReference section */
 		C1023E034C0FE86D5B09C554 /* BLEPacketParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BLEPacketParser.swift"; sourceTree = "<group>"; };
 		C660BB003F7AB2008E72D5A6 /* TrainerBLEManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrainerBLEManager.swift"; sourceTree = "<group>"; };
+		8580C1610EEF31B241085508 /* FITActivityEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FITActivityEncoder.swift"; sourceTree = "<group>"; };
 		687A2BD3FD84F202D5171707 /* CyclingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CyclingModels.swift"; sourceTree = "<group>"; };
 		33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExamModels.swift"; sourceTree = "<group>"; };
 		F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoCourseModels.swift"; sourceTree = "<group>"; };
 		865D15235C1C083E720FB998 /* QuestionBankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionBankStore.swift"; sourceTree = "<group>"; };
+		2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShangAnZhiAPIClient.swift"; sourceTree = "<group>"; };
 		B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectApp.swift"; sourceTree = "<group>"; };
 		11405124233963D5BE26CED8 /* CourseLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseLibraryStore.swift"; sourceTree = "<group>"; };
 		86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoSplitterService.swift"; sourceTree = "<group>"; };
@@ -66,7 +69,6 @@
 		3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectTests.swift"; sourceTree = "<group>"; };
 		673DD4F896D838073AA9C24A /* RideArchitect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RideArchitect.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAA8C6D34E7BA600E53099A7 /* RideArchitectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RideArchitectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FITActivityEncoder.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,7 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				4A17CC7D5B5588C0B41E67BC /* Bluetooth */,
-				A0517FC3D621C3251F54531A /* Export */,
+				15405B9B4FA74D1F43188831 /* Export */,
 				091986EDBF7CD46A02E63E8B /* Models */,
 				616E22F8BB10251C117D8C04 /* Quiz */,
 				B78281974520D3A65BFA56AE /* Resources */,
@@ -139,6 +141,14 @@
 			path = Bluetooth;
 			sourceTree = "<group>";
 		};
+		15405B9B4FA74D1F43188831 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				8580C1610EEF31B241085508 /* FITActivityEncoder.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
 		091986EDBF7CD46A02E63E8B /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -153,6 +163,7 @@
 			isa = PBXGroup;
 			children = (
 				865D15235C1C083E720FB998 /* QuestionBankStore.swift */,
+				2074F65A4DC224486C8FE859 /* ShangAnZhiAPIClient.swift */,
 			);
 			path = Quiz;
 			sourceTree = "<group>";
@@ -188,14 +199,6 @@
 				9C7809E0DA75F10F7E0EE966 /* Theme.swift */,
 			);
 			path = Views;
-			sourceTree = "<group>";
-		};
-		A0517FC3D621C3251F54531A /* Export */ = {
-			isa = PBXGroup;
-			children = (
-				5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */,
-			);
-			path = Export;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -301,10 +304,12 @@
 			files = (
 				38A473F1D4B70E9133A0739E /* BLEPacketParser.swift in Sources */,
 				DC579BE1793461D418D72EF6 /* TrainerBLEManager.swift in Sources */,
+				CCDB4DA6CEA2E6F8A773C291 /* FITActivityEncoder.swift in Sources */,
 				A98EAA217365DADC1A449CEC /* CyclingModels.swift in Sources */,
 				24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */,
 				8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */,
 				D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */,
+				CEC8414C2D059ACB7E3425AD /* ShangAnZhiAPIClient.swift in Sources */,
 				B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */,
 				0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */,
 				9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */,
@@ -317,7 +322,6 @@
 				67AE091B239A30865956901D /* SegmentVideoPlayerView.swift in Sources */,
 				D869964FA204E212DA41ECBF /* SweatProofQuizView.swift in Sources */,
 				2AC04D42D6829EF86F32D9CC /* Theme.swift in Sources */,
-				AD163FCAA395CFDF64F78395 /* FITActivityEncoder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

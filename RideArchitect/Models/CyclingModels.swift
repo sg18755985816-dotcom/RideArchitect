@@ -148,10 +148,14 @@ struct UserTrainingSettings: Codable, Equatable {
     var preferredClipMinutes: Int = 7
     var keepScreenAwake: Bool = true
     var wheelCircumferenceMM: Int = 2105 // 700x25c default
+    var shanganzhiServerURL: String = "http://124.70.89.149:8080"
+    var useRemoteQuestionBank: Bool = true
 
     var z2SuggestedWatts: Int {
         Int(Double(ftpWatts) * 0.68)
     }
+
+    init() {}
 }
 
 // Tolerant decoding: settings saved by older app versions lack newer keys;
@@ -164,6 +168,7 @@ extension UserTrainingSettings {
         case rewardEnabled, rewardStreakRequired, rewardWattsDelta, rewardGradeDelta, rewardDurationSeconds
         case hrClosedLoopEnabled, hrTargetLowBpm, hrTargetHighBpm
         case questionsPerSegment, preferredClipMinutes, keepScreenAwake, wheelCircumferenceMM
+        case shanganzhiServerURL, useRemoteQuestionBank
     }
 
     init(from decoder: Decoder) throws {
@@ -189,5 +194,7 @@ extension UserTrainingSettings {
         preferredClipMinutes = try container.decodeIfPresent(Int.self, forKey: .preferredClipMinutes) ?? defaults.preferredClipMinutes
         keepScreenAwake = try container.decodeIfPresent(Bool.self, forKey: .keepScreenAwake) ?? defaults.keepScreenAwake
         wheelCircumferenceMM = try container.decodeIfPresent(Int.self, forKey: .wheelCircumferenceMM) ?? defaults.wheelCircumferenceMM
+        shanganzhiServerURL = try container.decodeIfPresent(String.self, forKey: .shanganzhiServerURL) ?? defaults.shanganzhiServerURL
+        useRemoteQuestionBank = try container.decodeIfPresent(Bool.self, forKey: .useRemoteQuestionBank) ?? defaults.useRemoteQuestionBank
     }
 }
