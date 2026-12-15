@@ -1,0 +1,812 @@
+[
+  {
+    "id": "arch_001",
+    "category": "architecture_style",
+    "stem": "在软件架构评估方法 ATAM（架构权衡分析方法）中，同时影响多个质量属性、改变某个决策会导致一个质量属性提升而另一个质量属性下降的关键设计点被称为（ ）。",
+    "options": [
+      "敏感点（Sensitivity Point）",
+      "权衡点（Tradeoff Point）",
+      "风险点（Risk Point）",
+      "非风险点（Non-Risk Point）"
+    ],
+    "correctIndex": 1,
+    "explanation": "敏感点是实现某个特定质量属性的关键特征；而权衡点是影响多个质量属性的特征，是多个质量属性的敏感点（例如加密级别提高可增强安全性，但会降低性能）。",
+    "difficulty": 2,
+    "tag": "ATAM核心概念"
+  },
+  {
+    "id": "arch_002",
+    "category": "architecture_style",
+    "stem": "某语音识别与复杂信号推理系统由多个独立专家知识源协作求解，没有固定的确定性求解算法，各知识源通过共享数据结构异步交互。该系统最适合采用哪种软件架构风格？",
+    "options": [
+      "管道-过滤器风格（Pipe-Filter）",
+      "黑板风格（Blackboard）",
+      "主程序/子程序风格",
+      "虚拟机/解释器风格"
+    ],
+    "correctIndex": 1,
+    "explanation": "黑板架构由知识源、黑板数据结构和控制组件三部分组成，特别适合没有确定性算法、需要多领域专家协作求解的复杂问题（如语音识别、模式识别、信号处理）。",
+    "difficulty": 2,
+    "tag": "架构风格辨析"
+  },
+  {
+    "id": "arch_003",
+    "category": "architecture_style",
+    "stem": "关于管道-过滤器（Pipe-Filter）架构风格的优缺点，以下描述不正确的是（ ）。",
+    "options": [
+      "过滤器之间松耦合，支持良好的复用性与并发执行",
+      "非常适合交互性强、需要频繁人机实时反馈的图形界面应用",
+      "支持系统吞吐量分析与死锁分析",
+      "可能带来数据解析和反序列化的额外性能开销"
+    ],
+    "correctIndex": 1,
+    "explanation": "管道-过滤器风格典型应用于编译器、Unix Shell 和批处理数据流处理，不适合需要高度交互的 GUI 应用，因为数据流通常是单向批处理式的。",
+    "difficulty": 1,
+    "tag": "架构风格优缺点"
+  },
+  {
+    "id": "arch_004",
+    "category": "architecture_style",
+    "stem": "在 CBAM（成本效益分析法）中，用于衡量某项架构策略在成本和收益之间性价比的核心指标是（ ）。",
+    "options": [
+      "期望效用值 / 实施成本（ROI 投资回报率）",
+      "敏感点数量 / 风险点数量",
+      "代码行数 / 开发人月",
+      "MTBF / (MTBF + MTTR)"
+    ],
+    "correctIndex": 0,
+    "explanation": "CBAM 在 ATAM 基础上引入经济学模型，通过计算各架构策略的预期收益（效用得分）与实施成本之比（ROI）来辅助架构决策排序。",
+    "difficulty": 2,
+    "tag": "架构评估CBAM"
+  },
+  {
+    "id": "arch_005",
+    "category": "architecture_style",
+    "stem": "在面向服务的架构（SOA）中，企业服务总线（ESB）的主要作用不包括（ ）。",
+    "options": [
+      "协议转换与消息格式转换",
+      "消息路由与服务编排调度",
+      "替代关系型数据库完成核心业务事务持久化",
+      "提供统一的安全认证、日志监控与服务解耦"
+    ],
+    "correctIndex": 2,
+    "explanation": "ESB 是 SOA 中的消息与服务集成总线，负责解耦、路由、协议/数据格式转换和治理，并不负责替代数据库进行业务数据持久化。",
+    "difficulty": 1,
+    "tag": "SOA与ESB"
+  },
+  {
+    "id": "arch_006",
+    "category": "architecture_style",
+    "stem": "软件架构质量属性场景由六个元素构成：刺激源、刺激、环境、制品、响应和（ ）。",
+    "options": [
+      "架构视图",
+      "响应度量",
+      "需求优先级",
+      "约束条件"
+    ],
+    "correctIndex": 1,
+    "explanation": "质量属性场景的六个标准要素为：刺激源（Source）、刺激（Stimulus）、环境（Environment）、制品（Artifact）、响应（Response）和响应度量（Response Measure，用于量化验证）。",
+    "difficulty": 1,
+    "tag": "质量属性场景"
+  },
+  {
+    "id": "dist_001",
+    "category": "distributed_high_concurrency",
+    "stem": "在高并发电商大促场景中，某热点商品的缓存 Key 在某一瞬间恰好过期，大量并发请求同时击穿缓存直达数据库导致 DB 压力飙升，该现象被称为（ ）。",
+    "options": [
+      "缓存穿透（Cache Penetration）",
+      "缓存击穿（Cache Breakdown）",
+      "缓存雪崩（Cache Avalanche）",
+      "缓存污染（Cache Pollution）"
+    ],
+    "correctIndex": 1,
+    "explanation": "单个热点 Key 过期导致大量并发直击 DB 叫「缓存击穿」（常用互斥锁或逻辑过期解决）；查询根本不存在的数据叫「缓存穿透」（用布隆过滤器/空值缓存）；大量 Key 同时过期或缓存宕机叫「缓存雪崩」（加随机 TTL、多级缓存）。",
+    "difficulty": 1,
+    "tag": "高并发缓存三剑客"
+  },
+  {
+    "id": "dist_002",
+    "category": "distributed_high_concurrency",
+    "stem": "根据 CAP 定理，在分布式系统中网络分区（Partition Tolerance, P）不可避免时，ZooKeeper 和 Eureka 在默认设计上分别侧重于（ ）。",
+    "options": [
+      "ZooKeeper 侧重 AP，Eureka 侧重 CP",
+      "ZooKeeper 侧重 CP，Eureka 侧重 AP",
+      "两者均严格保证 CA",
+      "两者均只保证强一致性 CP"
+    ],
+    "correctIndex": 1,
+    "explanation": "ZooKeeper 基于 ZAB 协议，选举期间拒绝服务以保证强一致性，属于 CP；Eureka 各节点平等且具备自我保护机制，允许短时数据不一致但优先保障注册中心可用，属于 AP。",
+    "difficulty": 2,
+    "tag": "CAP与注册中心"
+  },
+  {
+    "id": "dist_003",
+    "category": "distributed_high_concurrency",
+    "stem": "关于分布式柔性事务 TCC（Try-Confirm-Cancel）模式，以下说法正确的是（ ）。",
+    "options": [
+      "对业务代码完全无侵入，数据库层面自动完成",
+      "Try 阶段完成业务检查与资源预留，Confirm 确认执行，Cancel 释放预留资源",
+      "必须长时间持有底层数据库行锁直到全局提交",
+      "无法保证最终一致性，仅适用于日志采集场景"
+    ],
+    "correctIndex": 1,
+    "explanation": "TCC 通过在业务层实现 Try（预留资源）、Confirm（真正提交）、Cancel（回滚释放）三个接口避免长事务锁表，性能高但对业务代码侵入较强，且需注意空回滚、幂等性与防悬挂问题。",
+    "difficulty": 2,
+    "tag": "分布式事务TCC"
+  },
+  {
+    "id": "dist_004",
+    "category": "distributed_high_concurrency",
+    "stem": "对比限流算法中的「令牌桶（Token Bucket）」与「漏桶（Leaky Bucket）」，以下描述正确的是（ ）。",
+    "options": [
+      "漏桶算法允许一定程度的突发流量通过，令牌桶则严格平滑输出",
+      "令牌桶算法允许在桶内有富余令牌时应对一定程度的突发流量，而漏桶强制以恒定速率流出",
+      "两种算法均只能部署在单机内存中，无法用于分布式网关",
+      "令牌桶算法会导致内存泄漏，生产环境禁止使用"
+    ],
+    "correctIndex": 1,
+    "explanation": "令牌桶以恒定速率放入令牌，突发流量到来时只要桶中有足够令牌即可立即放行；漏桶则无论输入速率多快，都按固定速率流出，起到强整形作用。",
+    "difficulty": 2,
+    "tag": "限流算法对比"
+  },
+  {
+    "id": "dist_005",
+    "category": "distributed_high_concurrency",
+    "stem": "在 Raft 共识算法中，所有集群节点在任意时刻只可能处于以下哪三种角色之一？",
+    "options": [
+      "Master、Slave、Arbiter",
+      "Leader、Follower、Candidate",
+      "Proposer、Acceptor、Learner",
+      "Primary、Secondary、Observer"
+    ],
+    "correctIndex": 1,
+    "explanation": "Raft 将节点明确划分为 Leader（领导者）、Follower（跟随者）和 Candidate（候选人）三种状态；Proposer/Acceptor/Learner 属于 Paxos 角色。",
+    "difficulty": 1,
+    "tag": "分布式共识Raft"
+  },
+  {
+    "id": "dist_006",
+    "category": "distributed_high_concurrency",
+    "stem": "在一致性哈希（Consistent Hashing）算法中，引入「虚拟节点（Virtual Nodes）」的主要目的是（ ）。",
+    "options": [
+      "加快哈希函数本身的计算速度",
+      "解决物理节点较少时哈希环上的数据倾斜（负载不均）问题",
+      "替代 TCP 三次握手建立长连接",
+      "避免使用哈希表存储路由信息"
+    ],
+    "correctIndex": 1,
+    "explanation": "物理节点数较少时，直接映射到 2^32 哈希环上容易分布不均造成数据倾斜；将每个物理节点映射为多个虚拟节点均匀散落在环上，可显著改善负载均衡性。",
+    "difficulty": 2,
+    "tag": "一致性哈希"
+  },
+  {
+    "id": "dp_001",
+    "category": "design_patterns",
+    "stem": "当需要为一个复杂子系统提供一个统一的、更简洁的高层接口，使外部客户端无需直接耦合子系统内部众多类时，应优先采用哪种结构型设计模式？",
+    "options": [
+      "外观模式（Facade）",
+      "桥接模式（Bridge）",
+      "享元模式（Flyweight）",
+      "代理模式（Proxy）"
+    ],
+    "correctIndex": 0,
+    "explanation": "外观模式（Facade）为子系统中的一组接口提供一致的高层入口，降低客户端与子系统之间的耦合度，符合迪米特法则（最少知识原则）。",
+    "difficulty": 1,
+    "tag": "结构型设计模式"
+  },
+  {
+    "id": "dp_002",
+    "category": "design_patterns",
+    "stem": "在面向对象设计原则（SOLID）中，「高层模块不应该依赖低层模块，二者都应该依赖其抽象；抽象不应该依赖细节，细节应该依赖抽象」描述的是（ ）。",
+    "options": [
+      "里氏替换原则（LSP）",
+      "依赖倒置原则（DIP）",
+      "接口隔离原则（ISP）",
+      "单一职责原则（SRP）"
+    ],
+    "correctIndex": 1,
+    "explanation": "依赖倒置原则（Dependency Inversion Principle, DIP）要求面向接口/抽象编程，是控制反转（IoC）与依赖注入（DI）框架的理论基础。",
+    "difficulty": 1,
+    "tag": "SOLID设计原则"
+  },
+  {
+    "id": "dp_003",
+    "category": "design_patterns",
+    "stem": "某支付网关需要支持微信、支付宝、银联等多种计费折扣策略，并允许在运行时动态切换算法而无需修改调用方代码。最适合的设计模式是（ ）。",
+    "options": [
+      "策略模式（Strategy）",
+      "模板方法模式（Template Method）",
+      "建造者模式（Builder）",
+      "原型模式（Prototype）"
+    ],
+    "correctIndex": 0,
+    "explanation": "策略模式定义一系列算法并分别封装，使它们可相互替换且在运行时动态切换；模板方法则通过继承在父类固定算法骨架、子类重写步骤。",
+    "difficulty": 1,
+    "tag": "行为型设计模式"
+  },
+  {
+    "id": "dp_004",
+    "category": "design_patterns",
+    "stem": "以下哪种设计模式通过共享大量细粒度对象的「内部状态（Intrinsic State）」来大幅降低内存消耗（如文字编辑器中的字符对象、游戏中的树木粒子）？",
+    "options": [
+      "组合模式（Composite）",
+      "装饰器模式（Decorator）",
+      "享元模式（Flyweight）",
+      "备忘录模式（Memento）"
+    ],
+    "correctIndex": 2,
+    "explanation": "享元模式将对象状态拆分为可共享的内部状态和不可共享的外部状态，通过享元工厂缓存复用对象，显著减少海量相似对象的内存占用。",
+    "difficulty": 2,
+    "tag": "享元模式"
+  },
+  {
+    "id": "dp_005",
+    "category": "design_patterns",
+    "stem": "在 UML 2.0 图中，以下哪一组全部属于「行为图（动态视图）」？",
+    "options": [
+      "类图、对象图、组件图",
+      "用例图、顺序图、活动图、状态机图",
+      "部署图、包图、复合结构图",
+      "类图、顺序图、部署图"
+    ],
+    "correctIndex": 1,
+    "explanation": "UML 分为结构图（类图、对象图、组件图、部署图、包图、复合结构图、制品图）和行为图（用例图、活动图、状态机图以及顺序图/通信图/定时图/交互概览图等交互图）。",
+    "difficulty": 2,
+    "tag": "UML视图分类"
+  },
+  {
+    "id": "dp_006",
+    "category": "design_patterns",
+    "stem": "将抽象部分与它的实现部分分离，使它们都可以独立地在两个维度上变化（例如不同操作系统平台 × 不同图形渲染风格），应采用哪种设计模式？",
+    "options": [
+      "适配器模式（Adapter）",
+      "桥接模式（Bridge）",
+      "抽象工厂模式（Abstract Factory）",
+      "责任链模式（Chain of Responsibility）"
+    ],
+    "correctIndex": 1,
+    "explanation": "桥接模式（Bridge）用组合代替多层继承，解耦两个正交变化的维度，避免 M×N 类爆炸问题。",
+    "difficulty": 2,
+    "tag": "桥接模式"
+  },
+  {
+    "id": "db_001",
+    "category": "database_storage",
+    "stem": "在关系数据库规范化理论中，若关系模式 R 满足 2NF，且不存在任何非主属性对候选键的「传递函数依赖」，则 R 至少达到了（ ）。",
+    "options": [
+      "第一范式（1NF）",
+      "第二范式（2NF）",
+      "第三范式（3NF）",
+      "第四范式（4NF）"
+    ],
+    "correctIndex": 2,
+    "explanation": "1NF 要求属性原子不可分；2NF 消除非主属性对码的部分函数依赖；3NF 消除非主属性对码的传递函数依赖；BCNF 进一步消除主属性对码的部分和传递依赖。",
+    "difficulty": 1,
+    "tag": "数据库范式"
+  },
+  {
+    "id": "db_002",
+    "category": "database_storage",
+    "stem": "MySQL InnoDB 存储引擎在默认的「可重复读（Repeatable Read）」隔离级别下，主要依靠哪两种核心机制来解决不可重复读并很大程度上防止幻读？",
+    "options": [
+      "表级排他锁与双写缓冲",
+      "MVCC（多版本并发控制）与 Next-Key Lock（临键锁）",
+      "哈希索引与自增主键锁",
+      "两阶段提交与 Binlog 归档"
+    ],
+    "correctIndex": 1,
+    "explanation": "InnoDB 在 RR 级别下，快照读依赖 MVCC（ReadView + Undo Log 版本链）实现可重复读，当前读（如 SELECT ... FOR UPDATE）依赖 Next-Key Lock（记录锁 + 间隙锁）防止幻读。",
+    "difficulty": 2,
+    "tag": "事务隔离与MVCC"
+  },
+  {
+    "id": "db_003",
+    "category": "database_storage",
+    "stem": "相比于 B 树（B-Tree），关系型数据库普遍选用 B+ 树作为索引底层数据结构，以下原因表述不正确的是（ ）。",
+    "options": [
+      "B+ 树非叶子节点不存完整记录数据，单页可存更多索引键，树更矮胖、磁盘 I/O 次数更少",
+      "B+ 树所有叶子节点通过双向链表顺序相连，极其适合范围查询与排序扫描",
+      "B+ 树每次查询都走到叶子节点，查询路径长度一致、性能更稳定",
+      "B+ 树支持 O(1) 时间复杂度的等值定位，比哈希索引更快"
+    ],
+    "correctIndex": 3,
+    "explanation": "B+ 树的查询时间复杂度为 O(log n)，而哈希索引等值查找为 O(1)；但哈希索引不支持范围查询和最左前缀排序，因此数据库通用索引首选 B+ 树。",
+    "difficulty": 2,
+    "tag": "B+树索引原理"
+  },
+  {
+    "id": "db_004",
+    "category": "database_storage",
+    "stem": "在大型互联网系统进行数据库「水平分库分表（Sharding）」时，通常会引入一系列架构挑战，以下哪一项不属于水平分表后的典型痛点？",
+    "options": [
+      "跨分片 JOIN 查询与跨节点排序分页困难",
+      "需要全局唯一分布式 ID 生成器（如雪花算法 Snowflake）",
+      "跨库分布式事务难以直接依赖单机 ACID",
+      "单表字段过多导致行长度超过 65535 字节"
+    ],
+    "correctIndex": 3,
+    "explanation": "单表字段过多（大宽表）应采用「垂直分表」拆分冷热字段；而跨分片 JOIN、分布式 ID、跨库事务、数据再平衡（Rebalance）才是水平分库分表的典型挑战。",
+    "difficulty": 2,
+    "tag": "分库分表架构"
+  },
+  {
+    "id": "db_005",
+    "category": "database_storage",
+    "stem": "关于「数据湖（Data Lake）」与「数据仓库（Data Warehouse）」的对比，以下说法正确的是（ ）。",
+    "options": [
+      "数据仓库采用读时模式（Schema-on-Read），直接存放原始非结构化文件",
+      "数据湖采用写时模式（Schema-on-Write），仅支持强结构化表格数据",
+      "数据仓库偏重 Schema-on-Write 与高质量结构化分析；数据湖偏重 Schema-on-Read，可容纳结构化/半结构化/非结构化原始数据",
+      "湖仓一体（Lakehouse）架构禁止支持 ACID 事务"
+    ],
+    "correctIndex": 2,
+    "explanation": "数据仓库写入前需经过 ETL 规范化建模（Schema-on-Write），数据湖先存原始多模态数据、读取时再解析（Schema-on-Read）；湖仓一体结合两者优势并支持 ACID 事务（如 Delta Lake / Apache Iceberg）。",
+    "difficulty": 2,
+    "tag": "数据架构与湖仓一体"
+  },
+  {
+    "id": "db_006",
+    "category": "database_storage",
+    "stem": "在 SQL 性能优化中，若索引为联合索引 `(a, b, c)`，以下哪条 WHERE 条件能够最有效地利用该联合索引且遵循最左前缀匹配原则？",
+    "options": [
+      "WHERE b = 2 AND c = 3",
+      "WHERE a = 1 AND b = 2 ORDER BY c",
+      "WHERE c = 3",
+      "WHERE a LIKE '%arch%' AND b = 2"
+    ],
+    "correctIndex": 1,
+    "explanation": "联合索引 (a, b, c) 需从最左列 a 开始连续匹配；前导模糊匹配 LIKE '%arch%' 会导致索引失效，跳过 a 直接查 b/c 也无法走最左前缀定位。",
+    "difficulty": 1,
+    "tag": "索引最左前缀"
+  },
+  {
+    "id": "sec_001",
+    "category": "security_architecture",
+    "stem": "在非对称加密与数字签名机制中，发送方 Alice 向接收方 Bob 发送重要合同并附带数字签名，正确的操作流程是（ ）。",
+    "options": [
+      "Alice 用自己的公钥对摘要签名，Bob 用 Alice 的私钥验证",
+      "Alice 用自己的私钥对消息摘要签名，Bob 用 Alice 的公钥验证签名",
+      "Alice 用 Bob 的私钥加密摘要，Bob 用自己的公钥解密验证",
+      "双方使用同一个对称密钥直接生成不可抵赖签名"
+    ],
+    "correctIndex": 1,
+    "explanation": "记忆口诀：「公钥加密、私钥解密（保密性）；私钥签名、公钥验签（完整性与抗抵赖性）」。Alice 用自己私钥签名，任何拥有其公钥的接收方（Bob）均可验签并确认不可抵赖。",
+    "difficulty": 1,
+    "tag": "数字签名与PKI"
+  },
+  {
+    "id": "sec_002",
+    "category": "security_architecture",
+    "stem": "我国商用密码标准（国密算法）中，SM2、SM3、SM4 分别对应的算法类型是（ ）。",
+    "options": [
+      "对称加密、非对称加密、哈希摘要",
+      "非对称加密（椭圆曲线）、哈希摘要、对称分组加密",
+      "哈希摘要、对称加密、非对称加密",
+      "流加密、公钥证书、消息认证码"
+    ],
+    "correctIndex": 1,
+    "explanation": "国密高频考点：SM2 是基于椭圆曲线（ECC）的非对称加密/签名算法；SM3 是密码杂凑（哈希）算法（输出 256 位）；SM4 是分组对称加密算法（分组与密钥长度均为 128 位）。",
+    "difficulty": 2,
+    "tag": "国密算法SM2/3/4"
+  },
+  {
+    "id": "sec_003",
+    "category": "security_architecture",
+    "stem": "关于「零信任（Zero Trust）」安全架构的核心理念，以下表述最准确的是（ ）。",
+    "options": [
+      "只要终端位于企业内网防火墙之后，就默认授予完全信任访问权限",
+      "永不信任，始终验证（Never Trust, Always Verify），基于身份与上下文实施最小权限动态访问控制",
+      "完全取消网络加密，只依赖物理隔离保障安全",
+      "仅用于公有云对象存储，不适用于微服务内部东西向通信"
+    ],
+    "correctIndex": 1,
+    "explanation": "零信任打破传统的“内网即安全”边界假设，坚持“从不信任、持续验证、最小权限、微隔离”，每次访问请求无论来自内网还是外网都必须经过认证、授权与风险评估。",
+    "difficulty": 1,
+    "tag": "零信任安全架构"
+  },
+  {
+    "id": "sec_004",
+    "category": "security_architecture",
+    "stem": "防止 Web 应用遭受「跨站请求伪造（CSRF）」攻击，以下最有效的防御手段是（ ）。",
+    "options": [
+      "对数据库 SQL 语句全面使用参数化预编译（PreparedStatement）",
+      "在敏感请求中校验服务端下发的随机 Anti-CSRF Token，并合理配置 Cookie 的 SameSite 属性",
+      "将前端 JavaScript 代码全部混淆压缩",
+      "仅使用 HTTP 302 重定向替代 POST 请求"
+    ],
+    "correctIndex": 1,
+    "explanation": "参数化预编译用于防 SQL 注入；CSRF 利用浏览器自动携带目标站点 Cookie 的特性，防御核心是校验不可预测的 CSRF Token、SameSite=Strict/Lax Cookie 以及检查 Origin/Referer。",
+    "difficulty": 2,
+    "tag": "Web安全攻防"
+  },
+  {
+    "id": "sec_005",
+    "category": "security_architecture",
+    "stem": "在 OAuth 2.0 授权框架中，适用于有后端服务器的 Web 应用、安全性最高且不直接向浏览器暴露 Access Token 的授权模式是（ ）。",
+    "options": [
+      "简化模式（Implicit Grant）",
+      "授权码模式（Authorization Code Grant）",
+      "密码模式（Resource Owner Password Credentials）",
+      "匿名模式（Anonymous Grant）"
+    ],
+    "correctIndex": 1,
+    "explanation": "授权码模式先经浏览器返回临时短效的 Authorization Code，再由应用后端服务器通过后端安全通道携带 Client Secret 换取 Access Token，避免 Token 暴露在前端。",
+    "difficulty": 2,
+    "tag": "OAuth2授权模式"
+  },
+  {
+    "id": "sec_006",
+    "category": "security_architecture",
+    "stem": "在数字证书（X.509）信任体系中，认证机构（CA）为保证网站证书真实有效，会使用（ ）对证书内容摘要进行数字签名。",
+    "options": [
+      "网站服务器的私钥",
+      "CA 自己的私钥",
+      "客户端浏览器的公钥",
+      "随机生成的 AES 会话密钥"
+    ],
+    "correctIndex": 1,
+    "explanation": "CA 使用 CA 自己的私钥对申请者的公钥和身份信息进行签名生成数字证书；浏览器内置受信任的根 CA 公钥，用以验证证书签名是否合法。",
+    "difficulty": 1,
+    "tag": "CA数字证书"
+  },
+  {
+    "id": "rel_001",
+    "category": "reliability_performance",
+    "stem": "某高可用子系统由两个完全独立、各自可靠度均为 R = 0.9 的服务器节点以「并联（主备/双活冗余）」方式组成，该并联子系统的整体可靠度为（ ）。",
+    "options": [
+      "0.81",
+      "0.90",
+      "0.95",
+      "0.99"
+    ],
+    "correctIndex": 3,
+    "explanation": "并联系统可靠度公式：R_总 = 1 - (1 - R1)(1 - R2) = 1 - (1 - 0.9)(1 - 0.9) = 1 - 0.01 = 0.99。若是串联系统，则 R_总 = R1 × R2 = 0.81。",
+    "difficulty": 1,
+    "tag": "可靠性计算必考"
+  },
+  {
+    "id": "rel_002",
+    "category": "reliability_performance",
+    "stem": "关于灾备系统中的两个核心指标 RPO（恢复点目标）与 RTO（恢复时间目标），以下解释正确的是（ ）。",
+    "options": [
+      "RPO 衡量允许丢失的最大数据时间窗口；RTO 衡量系统故障后恢复业务所需的最大允许时长",
+      "RTO 衡量数据丢失量；RPO 衡量硬件采购成本",
+      "RPO 越接近 0 表示允许丢失的数据越多",
+      "RTO 越大说明系统容灾切换速度越快"
+    ],
+    "correctIndex": 0,
+    "explanation": "RPO（Recovery Point Objective）关注「数据丢多少」，同步复制可做到 RPO≈0；RTO（Recovery Time Objective）关注「业务停多久」，双活多活架构可将 RTO 降到秒级。",
+    "difficulty": 1,
+    "tag": "容灾RPO与RTO"
+  },
+  {
+    "id": "rel_003",
+    "category": "reliability_performance",
+    "stem": "某系统的平均无故障工作时间 MTBF = 999 小时，平均故障修复时间 MTTR = 1 小时，则该系统的稳态可用性（Availability）为（ ）。",
+    "options": [
+      "99.0%",
+      "99.9%",
+      "99.99%",
+      "98.9%"
+    ],
+    "correctIndex": 1,
+    "explanation": "系统可用性公式：A = MTBF / (MTBF + MTTR) = 999 / (999 + 1) = 999 / 1000 = 99.9%（即常说的 3 个 9）。",
+    "difficulty": 1,
+    "tag": "可用性公式"
+  },
+  {
+    "id": "rel_004",
+    "category": "reliability_performance",
+    "stem": "根据阿姆达尔定律（Amdahl's Law），某程序中可并行优化的部分占比 80%，若将该并行部分的执行速度提升至原来的 4 倍，则整个程序的理论总体加速比为（ ）。",
+    "options": [
+      "2.0 倍",
+      "2.5 倍",
+      "3.2 倍",
+      "4.0 倍"
+    ],
+    "correctIndex": 1,
+    "explanation": "Amdahl 加速比公式：S = 1 / [(1 - P) + P / N] = 1 / [(1 - 0.8) + 0.8 / 4] = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5 倍。不可并行部分（20%）决定了总体加速比上限不超过 5 倍。",
+    "difficulty": 3,
+    "tag": "阿姆达尔定律计算"
+  },
+  {
+    "id": "rel_005",
+    "category": "reliability_performance",
+    "stem": "在微服务高可用设计中，「断路器（Circuit Breaker，熔断器）」在检测到下游服务错误率超过阈值并进入「打开（Open）」状态后，后续通常会经过冷却时间进入哪种状态以探测下游是否恢复？",
+    "options": [
+      "永久关闭状态（Permanent Closed）",
+      "半开状态（Half-Open），放行少量探测请求验证恢复情况",
+      "阻塞排队状态（Blocked Queue）",
+      "直接重启下游物理机"
+    ],
+    "correctIndex": 1,
+    "explanation": "熔断器三态流转：Closed（正常放行）→ 故障超阈值 → Open（快速失败不调用下游）→ 冷却超时 → Half-Open（放行少量试探请求，成功则恢复 Closed，失败则重回 Open）。",
+    "difficulty": 2,
+    "tag": "熔断器三态"
+  },
+  {
+    "id": "rel_006",
+    "category": "reliability_performance",
+    "stem": "在系统性能评估中，能够真实反映“99% 的用户请求都在该耗时以内完成”、避免被少量极端慢请求平均值掩盖长尾延迟的指标是（ ）。",
+    "options": [
+      "算术平均响应时间（Avg RT）",
+      "P99 分位响应时间（99th Percentile Latency）",
+      "峰值并发连接数",
+      "CPU 上下文切换次数"
+    ],
+    "correctIndex": 1,
+    "explanation": "平均响应时间容易掩盖严重的长尾延迟，生产级 SLA 与架构性能压测通常以 P95 / P99 / P999 分位延迟作为核心验收指标。",
+    "difficulty": 1,
+    "tag": "性能指标P99"
+  },
+  {
+    "id": "se_001",
+    "category": "software_engineering",
+    "stem": "在软件维护的四种类型中，为了适应外部硬件升级、操作系统换代或第三方法规接口变更而对软件进行的修改属于（ ）。",
+    "options": [
+      "改正性维护（Corrective）",
+      "适应性维护（Adaptive）",
+      "完善性维护（Perfective）",
+      "预防性维护（Preventive）"
+    ],
+    "correctIndex": 1,
+    "explanation": "改正性=修 Bug；适应性=适应外部环境/平台/政策变化；完善性=扩充新功能或提升性能（占比最大）；预防性=重构代码以提高未来可维护性。",
+    "difficulty": 1,
+    "tag": "软件维护分类"
+  },
+  {
+    "id": "se_002",
+    "category": "software_engineering",
+    "stem": "在软件生命周期模型中，明确将「风险分析」作为每个迭代周期核心象限，适合需求复杂且风险较高的大型系统的开发模型是（ ）。",
+    "options": [
+      "瀑布模型（Waterfall）",
+      "V 模型",
+      "螺旋模型（Spiral）",
+      "喷泉模型"
+    ],
+    "correctIndex": 2,
+    "explanation": "螺旋模型结合了瀑布模型与原型演化模型，并显式加入了「风险分析」象限（制定计划 → 风险分析 → 实施工程 → 客户评估），每迭代一圈形成更完善的版本。",
+    "difficulty": 1,
+    "tag": "软件开发模型"
+  },
+  {
+    "id": "se_003",
+    "category": "software_engineering",
+    "stem": "关于白盒测试中的逻辑覆盖标准，按照检错能力从弱到强排列，正确的顺序是（ ）。",
+    "options": [
+      "语句覆盖 < 判定覆盖 < 条件组合覆盖 < 路径覆盖",
+      "路径覆盖 < 语句覆盖 < 判定覆盖 < 条件覆盖",
+      "判定覆盖 < 语句覆盖 < 路径覆盖 < 条件覆盖",
+      "语句覆盖 < 路径覆盖 < 判定覆盖 < 条件覆盖"
+    ],
+    "correctIndex": 0,
+    "explanation": "语句覆盖是最弱的覆盖准则（只保证每条语句至少执行一次），判定（分支）覆盖强于语句覆盖，条件组合覆盖更强，路径覆盖则要求覆盖程序中所有可能执行路径（最严格）。",
+    "difficulty": 2,
+    "tag": "白盒测试覆盖"
+  },
+  {
+    "id": "se_004",
+    "category": "software_engineering",
+    "stem": "在软件架构设计中，遵循「高内聚、低耦合」原则。以下模块内聚类型中，内聚程度最高、最理想的是（ ）。",
+    "options": [
+      "偶然内聚（Coincidental）",
+      "逻辑内聚（Logical）",
+      "过程内聚（Procedural）",
+      "功能内聚（Functional）"
+    ],
+    "correctIndex": 3,
+    "explanation": "内聚从低到高排序：偶然 < 逻辑 < 时间 < 过程 < 通信 < 顺序 < 功能内聚。功能内聚指模块内所有元素共同完成一个单一、明确的功能，质量最高。",
+    "difficulty": 1,
+    "tag": "内聚与耦合"
+  },
+  {
+    "id": "se_005",
+    "category": "software_engineering",
+    "stem": "关于敏捷开发框架 Scrum，以下关于三大角色职责的描述正确的是（ ）。",
+    "options": [
+      "Scrum Master 负责决定产品待办列表（Product Backlog）的商业优先级",
+      "Product Owner（产品负责人）负责维护产品待办列表并最大化产品价值，Scrum Master 负责保障敏捷流程与清除障碍",
+      "开发团队必须严格听从 Scrum Master 分配每日具体编码任务",
+      "Sprint 评审会议（Sprint Review）只允许内部开发人员参加，禁止干系人参与"
+    ],
+    "correctIndex": 1,
+    "explanation": "PO 拥有 Product Backlog 优先级决策权；Scrum Master 是服务型领导而非项目指挥官，负责确保团队理解并践行 Scrum 规则；开发团队是跨职能自组织团队。",
+    "difficulty": 2,
+    "tag": "敏捷Scrum角色"
+  },
+  {
+    "id": "se_006",
+    "category": "software_engineering",
+    "stem": "在逆向工程与软件重构概念中，在不改变软件外部可观察行为的前提下，改善其内部代码结构以提高可读性和可维护性的活动称为（ ）。",
+    "options": [
+      "重构（Refactoring）",
+      "正向工程（Forward Engineering）",
+      "业务流程再造（BPR）",
+      "需求变更控制"
+    ],
+    "correctIndex": 0,
+    "explanation": "重构的核心定义就是「不改变软件外在功能行为，优化内部设计结构」，常配合自动化单元测试保障安全。",
+    "difficulty": 1,
+    "tag": "重构与逆向工程"
+  },
+  {
+    "id": "cn_001",
+    "category": "cloud_network",
+    "stem": "在云原生服务网格（Service Mesh，如 Istio）架构中，通过将流量劫持、服务发现、熔断、遥测和 mTLS 加密下沉到与业务容器同 Pod 部署的代理容器实现业务无侵入，这种模式称为（ ）。",
+    "options": [
+      "边车模式（Sidecar Pattern）",
+      "大使馆独占模式",
+      "单机共享内存模式",
+      "内核模块注入模式"
+    ],
+    "correctIndex": 0,
+    "explanation": "Service Mesh 通过在每个服务实例旁注入轻量级数据面代理（如 Envoy）构成 Sidecar 模式，把通信治理能力从业务代码 SDK 中彻底解耦。",
+    "difficulty": 1,
+    "tag": "云原生ServiceMesh"
+  },
+  {
+    "id": "cn_002",
+    "category": "cloud_network",
+    "stem": "与 HTTP/2 相比，HTTP/3 彻底解决了传输层 TCP 队头阻塞（Head-of-Line Blocking）问题，其底层传输协议改为了基于 UDP 的（ ）。",
+    "options": [
+      "SCTP 协议",
+      "QUIC 协议",
+      "ICMP 协议",
+      "RTP 协议"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTP/2 虽然在应用层支持多路复用，但底层仍共享单一 TCP 连接，一旦发生丢包仍会阻塞所有流；HTTP/3 基于 UDP 构建 QUIC 协议，内置 TLS 1.3 和独立流丢包恢复，支持 0-RTT/1-RTT 快速建连和连接迁移。",
+    "difficulty": 2,
+    "tag": "HTTP3与QUIC"
+  },
+  {
+    "id": "cn_003",
+    "category": "cloud_network",
+    "stem": "在云计算三种经典服务模式 IaaS、PaaS、SaaS 中，云厂商负责底层服务器、虚拟化、操作系统和中间件运行时，用户主要聚焦于自身业务应用代码与数据部署的模式是（ ）。",
+    "options": [
+      "IaaS（基础设施即服务）",
+      "PaaS（平台即服务）",
+      "SaaS（软件即服务）",
+      "DaaS（桌面即服务）"
+    ],
+    "correctIndex": 1,
+    "explanation": "IaaS 提供虚机/存储/网络；PaaS 提供应用运行平台与中间件，用户专注代码与数据；SaaS 直接提供开箱即用的完整在线软件服务。",
+    "difficulty": 1,
+    "tag": "云计算服务模型"
+  },
+  {
+    "id": "cn_004",
+    "category": "cloud_network",
+    "stem": "在 Kubernetes（K8s）控制平面组件中，负责保存整个集群所有配置与状态数据（强一致分布式键值存储）的核心组件是（ ）。",
+    "options": [
+      "kube-scheduler",
+      "kube-proxy",
+      "etcd",
+      "kubelet"
+    ],
+    "correctIndex": 2,
+    "explanation": "etcd 是基于 Raft 协议的强一致键值数据库，是 K8s 集群状态的唯一事实来源；kube-apiserver 是唯一直接访问 etcd 的入口。",
+    "difficulty": 1,
+    "tag": "K8s核心架构"
+  },
+  {
+    "id": "cn_005",
+    "category": "cloud_network",
+    "stem": "软件定义网络（SDN）最核心的架构创新思想是（ ）。",
+    "options": [
+      "彻底淘汰物理交换机与路由器",
+      "将网络的控制平面（Control Plane）与数据转发平面（Data Plane）解耦分离，实现集中式可编程控制",
+      "将所有局域网设备改为无线蓝牙直连",
+      "取消 IP 地址寻址机制"
+    ],
+    "correctIndex": 1,
+    "explanation": "SDN 通过转控分离（控制面集中于 SDN 控制器、数据面由通用交换机高速转发，南向常用 OpenFlow 协议），大幅提升网络编排灵活性与自动化运维能力。",
+    "difficulty": 2,
+    "tag": "SDN网络架构"
+  },
+  {
+    "id": "cn_006",
+    "category": "cloud_network",
+    "stem": "在大型网站静态资源加速架构中，CDN（内容分发网络）能够将用户请求精准调度到距离用户最近且健康的边缘缓存节点，其最常用的全局调度底层机制是（ ）。",
+    "options": [
+      "智能 DNS 解析（GSLB 全局负载均衡）",
+      "ARP 广播寻址",
+      "客户端手工修改 hosts 文件",
+      "SMTP 邮件路由"
+    ],
+    "correctIndex": 0,
+    "explanation": "CDN 通过 CNAME 将域名指向 GSLB 智能 DNS 系统，依据用户 LocalDNS IP 的地理位置、运营商链路及边缘节点健康度返回最优边缘节点 IP。",
+    "difficulty": 1,
+    "tag": "CDN调度原理"
+  },
+  {
+    "id": "ip_001",
+    "category": "ip_standards",
+    "stem": "根据我国《计算机软件保护条例》，自然人独立开发的软件著作权保护期为（ ）。",
+    "options": [
+      "自软件发表之日起 20 年",
+      "自然人终生及其死亡后 50 年，截止于自然人死亡后第 50 年的 12 月 31 日",
+      "自登记之日起 10 年，不可续展",
+      "永久保护，无时间限制"
+    ],
+    "correctIndex": 1,
+    "explanation": "自然人软件著作权保护期为终生加死后 50 年（12月31日止）；法人或其他组织的软件著作权保护期为首次发表后 50 年（50 年内未发表的不再保护）。",
+    "difficulty": 2,
+    "tag": "著作权保护期"
+  },
+  {
+    "id": "ip_002",
+    "category": "ip_standards",
+    "stem": "甲、乙两家科技公司各自独立研发出完全相同的某项架构加速发明，甲公司先完成研发但未申请专利，乙公司稍晚完成研发但率先向国家知识产权局递交了专利申请。依据我国《专利法》，专利权应授予（ ）。",
+    "options": [
+      "甲公司（先发明原则）",
+      "乙公司（先申请原则）",
+      "甲、乙两公司强制共有",
+      "双方均无法获得专利权"
+    ],
+    "correctIndex": 1,
+    "explanation": "我国《专利法》采用「先申请原则」：两个以上申请人分别就同样发明创造申请专利的，专利权授予最先申请的人（同日申请的由双方协商确定）。",
+    "difficulty": 1,
+    "tag": "专利法先申请原则"
+  },
+  {
+    "id": "ip_003",
+    "category": "ip_standards",
+    "stem": "在领域驱动设计（DDD）战略设计中，用于明确划定领域模型与通用语言（Ubiquitous Language）生效范围、防止不同业务域概念混淆的核心边界概念是（ ）。",
+    "options": [
+      "限界上下文（Bounded Context）",
+      "贫血模型（Anemic Model）",
+      "数据访问对象（DAO）",
+      "全局单例容器"
+    ],
+    "correctIndex": 0,
+    "explanation": "限界上下文（Bounded Context）是 DDD 战略设计的核心，也是微服务拆分的重要参考边界；同一个词（如“商品”或“用户”）在不同限界上下文中可以有完全不同的模型语义。",
+    "difficulty": 2,
+    "tag": "DDD限界上下文"
+  },
+  {
+    "id": "ip_004",
+    "category": "ip_standards",
+    "stem": "在 DDD 战术设计中，关于「实体（Entity）」与「值对象（Value Object）」的本质区别，以下描述正确的是（ ）。",
+    "options": [
+      "值对象拥有全局唯一标识符（ID），且生命周期内可变",
+      "实体由唯一标识（Identity）定义连续生命周期；值对象无唯一标识、仅由其属性值定义且通常设计为不可变（Immutable）",
+      "值对象必须独立映射到数据库单独的一张表",
+      "实体不允许包含任何业务领域行为方法"
+    ],
+    "correctIndex": 1,
+    "explanation": "实体看重「是谁」（如订单 ID、用户 ID，属性变了仍是同一实体）；值对象看重「是什么」（如金额、收货地址），无独立 ID 且不可变，可直接整体替换。",
+    "difficulty": 2,
+    "tag": "DDD战术设计"
+  },
+  {
+    "id": "ip_005",
+    "category": "ip_standards",
+    "stem": "在企业级 AI 大模型应用架构中，为了在不重新训练模型权重的前提下，利用企业最新私有知识库显著降低模型「幻觉」并提高回答可溯源性，最主流的架构模式是（ ）。",
+    "options": [
+      "RAG（检索增强生成，Retrieval-Augmented Generation）",
+      "从零预训练千亿参数基座模型",
+      "纯硬编码正则表达式匹配",
+      "关闭模型的所有上下文窗口"
+    ],
+    "correctIndex": 0,
+    "explanation": "RAG 通过将企业私有文档切块向量化存入向量数据库，推理时先检索 Top-K 相关片段拼入 Prompt 上下文再交由大模型生成，具备成本低、知识实时更新和可溯源等显著架构优势。",
+    "difficulty": 1,
+    "tag": "前沿架构RAG"
+  },
+  {
+    "id": "ip_006",
+    "category": "ip_standards",
+    "stem": "以下关于我国标准代号含义的对应关系，完全正确的一项是（ ）。",
+    "options": [
+      "GB 为推荐性国标，GB/T 为强制性国标",
+      "GB 为强制性国家标准，GB/T 为推荐性国家标准，SJ 为电子行业标准，Q/ 为企业标准",
+      "ISO 为中国国家标准，GB 为国际标准",
+      "DB 为企业内部标准，Q/ 为地方标准"
+    ],
+    "correctIndex": 1,
+    "explanation": "标准代号高频记忆：GB=强制国标，GB/T=推荐国标（T即“推”），GB/Z=指导性技术文件，DB=地方标准（D即“地”），Q/=企业标准（Q即“企”），SJ/YD 等为行业标准。",
+    "difficulty": 1,
+    "tag": "标准化基础知识"
+  }
+]

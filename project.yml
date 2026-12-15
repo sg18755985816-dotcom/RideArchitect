@@ -1,0 +1,30 @@
+name: RideArchitect
+options:
+  bundleIdPrefix: com.ridearchitect
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_LANGUAGE: zh-Hans
+targets:
+  RideArchitect:
+    type: application
+    platform: iOS
+    sources:
+      - path: RideArchitect
+    settings:
+      base:
+        INFOPLIST_FILE: RideArchitect/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.ridearchitect.app
+        PRODUCT_NAME: RideArchitect
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  RideArchitectTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: RideArchitectTests
+    dependencies:
+      - target: RideArchitect

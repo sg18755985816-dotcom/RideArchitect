@@ -1,0 +1,481 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		38A473F1D4B70E9133A0739E /* BLEPacketParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1023E034C0FE86D5B09C554 /* BLEPacketParser.swift */; };
+		DC579BE1793461D418D72EF6 /* TrainerBLEManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C660BB003F7AB2008E72D5A6 /* TrainerBLEManager.swift */; };
+		A98EAA217365DADC1A449CEC /* CyclingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687A2BD3FD84F202D5171707 /* CyclingModels.swift */; };
+		24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */; };
+		8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */; };
+		D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865D15235C1C083E720FB998 /* QuestionBankStore.swift */; };
+		B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */; };
+		0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11405124233963D5BE26CED8 /* CourseLibraryStore.swift */; };
+		9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */; };
+		02F640B94C8DC5FE84B33D03 /* CoursesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515C4E892E8CF9012179B206 /* CoursesView.swift */; };
+		0468A4F112C46F6BF430A557 /* CyclingHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B0915CF2059C8384719277 /* CyclingHUDView.swift */; };
+		8B1D8A9C09894701D53295C0 /* DeviceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3BF9D556F6795141C6FF0A6 /* DeviceSettingsView.swift */; };
+		C6EB6CA03E2C017AB82E3D59 /* QuestionBankView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268F2CD95786992742A240C5 /* QuestionBankView.swift */; };
+		B459A20651F314D55118E7E4 /* RideStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6804046F33ED90D35DEA7759 /* RideStudyView.swift */; };
+		CDC993DE952FE1D0938516EE /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10128F23AC0B2339DCD275FC /* RootTabView.swift */; };
+		67AE091B239A30865956901D /* SegmentVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585AF8EF64E4D3AF9BC045F5 /* SegmentVideoPlayerView.swift */; };
+		D869964FA204E212DA41ECBF /* SweatProofQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28690B2B8080A4D414563C0E /* SweatProofQuizView.swift */; };
+		2AC04D42D6829EF86F32D9CC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C7809E0DA75F10F7E0EE966 /* Theme.swift */; };
+		BCC31A80CF0E56D58BBD0C42 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A57E144C262049AA45867930 /* Assets.xcassets */; };
+		1CF4B2082B9E07A468397C55 /* architect_questions.json in Resources */ = {isa = PBXBuildFile; fileRef = 5EAE383DABA292A8349CA3E2 /* architect_questions.json */; };
+		047E6FDD40450CA7E9E19AA2 /* RideArchitectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F1981E74AB3786725C5F3BF1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5B80CBA3BE335487B0A8BD62 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 28113DDE0B44264292E01BFE;
+			remoteInfo = RideArchitect;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		C1023E034C0FE86D5B09C554 /* BLEPacketParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BLEPacketParser.swift"; sourceTree = "<group>"; };
+		C660BB003F7AB2008E72D5A6 /* TrainerBLEManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrainerBLEManager.swift"; sourceTree = "<group>"; };
+		687A2BD3FD84F202D5171707 /* CyclingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CyclingModels.swift"; sourceTree = "<group>"; };
+		33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExamModels.swift"; sourceTree = "<group>"; };
+		F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoCourseModels.swift"; sourceTree = "<group>"; };
+		865D15235C1C083E720FB998 /* QuestionBankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionBankStore.swift"; sourceTree = "<group>"; };
+		B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectApp.swift"; sourceTree = "<group>"; };
+		11405124233963D5BE26CED8 /* CourseLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseLibraryStore.swift"; sourceTree = "<group>"; };
+		86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoSplitterService.swift"; sourceTree = "<group>"; };
+		515C4E892E8CF9012179B206 /* CoursesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoursesView.swift"; sourceTree = "<group>"; };
+		80B0915CF2059C8384719277 /* CyclingHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CyclingHUDView.swift"; sourceTree = "<group>"; };
+		A3BF9D556F6795141C6FF0A6 /* DeviceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceSettingsView.swift"; sourceTree = "<group>"; };
+		268F2CD95786992742A240C5 /* QuestionBankView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuestionBankView.swift"; sourceTree = "<group>"; };
+		6804046F33ED90D35DEA7759 /* RideStudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideStudyView.swift"; sourceTree = "<group>"; };
+		10128F23AC0B2339DCD275FC /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootTabView.swift"; sourceTree = "<group>"; };
+		585AF8EF64E4D3AF9BC045F5 /* SegmentVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SegmentVideoPlayerView.swift"; sourceTree = "<group>"; };
+		28690B2B8080A4D414563C0E /* SweatProofQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SweatProofQuizView.swift"; sourceTree = "<group>"; };
+		9C7809E0DA75F10F7E0EE966 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+		A57E144C262049AA45867930 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5A989B17EB15BBF39FD2CEAB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5EAE383DABA292A8349CA3E2 /* architect_questions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = architect_questions.json; sourceTree = "<group>"; };
+		3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectTests.swift"; sourceTree = "<group>"; };
+		673DD4F896D838073AA9C24A /* RideArchitect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RideArchitect.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DAA8C6D34E7BA600E53099A7 /* RideArchitectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RideArchitectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F001BC2AF9EB5498B3360756 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D6B208DB47DA230159E08E40 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		ADCF10F76EBF2A74473E9DC4 = {
+			isa = PBXGroup;
+			children = (
+				133D59770ECD70B7E512BA52 /* RideArchitect */,
+				2C9BA96547E6901C7106C121 /* RideArchitectTests */,
+				00C45FD35CB0F9C5F764F070 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		00C45FD35CB0F9C5F764F070 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				673DD4F896D838073AA9C24A /* RideArchitect.app */,
+				DAA8C6D34E7BA600E53099A7 /* RideArchitectTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		133D59770ECD70B7E512BA52 /* RideArchitect */ = {
+			isa = PBXGroup;
+			children = (
+				4A17CC7D5B5588C0B41E67BC /* Bluetooth */,
+				091986EDBF7CD46A02E63E8B /* Models */,
+				616E22F8BB10251C117D8C04 /* Quiz */,
+				B78281974520D3A65BFA56AE /* Resources */,
+				AD8E61B4DE5A78390E4F3DBA /* Video */,
+				F4FDDD3B0BA249DE0662D40D /* Views */,
+				B21F3642F556FB82A1A94467 /* RideArchitectApp.swift */,
+				A57E144C262049AA45867930 /* Assets.xcassets */,
+				5A989B17EB15BBF39FD2CEAB /* Info.plist */,
+			);
+			path = RideArchitect;
+			sourceTree = "<group>";
+		};
+		2C9BA96547E6901C7106C121 /* RideArchitectTests */ = {
+			isa = PBXGroup;
+			children = (
+				3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */,
+			);
+			path = RideArchitectTests;
+			sourceTree = "<group>";
+		};
+		4A17CC7D5B5588C0B41E67BC /* Bluetooth */ = {
+			isa = PBXGroup;
+			children = (
+				C1023E034C0FE86D5B09C554 /* BLEPacketParser.swift */,
+				C660BB003F7AB2008E72D5A6 /* TrainerBLEManager.swift */,
+			);
+			path = Bluetooth;
+			sourceTree = "<group>";
+		};
+		091986EDBF7CD46A02E63E8B /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				687A2BD3FD84F202D5171707 /* CyclingModels.swift */,
+				33D750CCF6497E3FDB4A0F65 /* ExamModels.swift */,
+				F4B434DEDBAAE1272AE69681 /* VideoCourseModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		616E22F8BB10251C117D8C04 /* Quiz */ = {
+			isa = PBXGroup;
+			children = (
+				865D15235C1C083E720FB998 /* QuestionBankStore.swift */,
+			);
+			path = Quiz;
+			sourceTree = "<group>";
+		};
+		B78281974520D3A65BFA56AE /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5EAE383DABA292A8349CA3E2 /* architect_questions.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AD8E61B4DE5A78390E4F3DBA /* Video */ = {
+			isa = PBXGroup;
+			children = (
+				11405124233963D5BE26CED8 /* CourseLibraryStore.swift */,
+				86FEA870BC633DCB3DDCC4F0 /* VideoSplitterService.swift */,
+			);
+			path = Video;
+			sourceTree = "<group>";
+		};
+		F4FDDD3B0BA249DE0662D40D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				515C4E892E8CF9012179B206 /* CoursesView.swift */,
+				80B0915CF2059C8384719277 /* CyclingHUDView.swift */,
+				A3BF9D556F6795141C6FF0A6 /* DeviceSettingsView.swift */,
+				268F2CD95786992742A240C5 /* QuestionBankView.swift */,
+				6804046F33ED90D35DEA7759 /* RideStudyView.swift */,
+				10128F23AC0B2339DCD275FC /* RootTabView.swift */,
+				585AF8EF64E4D3AF9BC045F5 /* SegmentVideoPlayerView.swift */,
+				28690B2B8080A4D414563C0E /* SweatProofQuizView.swift */,
+				9C7809E0DA75F10F7E0EE966 /* Theme.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		28113DDE0B44264292E01BFE /* RideArchitect */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "RideArchitect" */;
+			buildPhases = (
+				8682261519D15BD64A9E5D31 /* Sources */,
+				F001BC2AF9EB5498B3360756 /* Frameworks */,
+				E28FAD8F60ECDED9B4AD087A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RideArchitect;
+			productName = RideArchitect;
+			productReference = 673DD4F896D838073AA9C24A /* RideArchitect.app */;
+			productType = "com.apple.product-type.application";
+		};
+		98B57B3AB89F9360C4FF99D6 /* RideArchitectTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 48751F087EE6031B0313610C /* Build configuration list for PBXNativeTarget "RideArchitectTests" */;
+			buildPhases = (
+				29BEEA3D856852A8CC3247ED /* Sources */,
+				D6B208DB47DA230159E08E40 /* Frameworks */,
+				96B4702EF39C73C4DCF44E6C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8C6CC8DB85E0E4FCFD7EC63E /* PBXTargetDependency */,
+			);
+			name = RideArchitectTests;
+			productName = RideArchitectTests;
+			productReference = DAA8C6D34E7BA600E53099A7 /* RideArchitectTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5B80CBA3BE335487B0A8BD62 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					28113DDE0B44264292E01BFE = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					98B57B3AB89F9360C4FF99D6 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = 28113DDE0B44264292E01BFE;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "RideArchitect" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = ADCF10F76EBF2A74473E9DC4;
+			productRefGroup = 00C45FD35CB0F9C5F764F070 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				28113DDE0B44264292E01BFE /* RideArchitect */,
+				98B57B3AB89F9360C4FF99D6 /* RideArchitectTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E28FAD8F60ECDED9B4AD087A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BCC31A80CF0E56D58BBD0C42 /* Assets.xcassets in Resources */,
+				1CF4B2082B9E07A468397C55 /* architect_questions.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		96B4702EF39C73C4DCF44E6C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8682261519D15BD64A9E5D31 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				38A473F1D4B70E9133A0739E /* BLEPacketParser.swift in Sources */,
+				DC579BE1793461D418D72EF6 /* TrainerBLEManager.swift in Sources */,
+				A98EAA217365DADC1A449CEC /* CyclingModels.swift in Sources */,
+				24E825EAE5215C7F393FE85B /* ExamModels.swift in Sources */,
+				8ABEF88F7EB8B8B88C22EB83 /* VideoCourseModels.swift in Sources */,
+				D38EA73F1C4C55773FE359A9 /* QuestionBankStore.swift in Sources */,
+				B7779581EA2A0CC52514EE6C /* RideArchitectApp.swift in Sources */,
+				0734AE2AF6439A52BFEFDF8A /* CourseLibraryStore.swift in Sources */,
+				9B8922092BC846BC08BD4197 /* VideoSplitterService.swift in Sources */,
+				02F640B94C8DC5FE84B33D03 /* CoursesView.swift in Sources */,
+				0468A4F112C46F6BF430A557 /* CyclingHUDView.swift in Sources */,
+				8B1D8A9C09894701D53295C0 /* DeviceSettingsView.swift in Sources */,
+				C6EB6CA03E2C017AB82E3D59 /* QuestionBankView.swift in Sources */,
+				B459A20651F314D55118E7E4 /* RideStudyView.swift in Sources */,
+				CDC993DE952FE1D0938516EE /* RootTabView.swift in Sources */,
+				67AE091B239A30865956901D /* SegmentVideoPlayerView.swift in Sources */,
+				D869964FA204E212DA41ECBF /* SweatProofQuizView.swift in Sources */,
+				2AC04D42D6829EF86F32D9CC /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		29BEEA3D856852A8CC3247ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				047E6FDD40450CA7E9E19AA2 /* RideArchitectTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8C6CC8DB85E0E4FCFD7EC63E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 28113DDE0B44264292E01BFE /* RideArchitect */;
+			targetProxy = F1981E74AB3786725C5F3BF1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E3EBCBBFB33611052F1F254E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		45A51FDE45C8C9313F9CC216 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		754064D2901B6752E802BA06 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RideArchitect/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridearchitect.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		831F0B0E7AD0243B76867D45 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RideArchitect/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridearchitect.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E8A7D59B347239969BCF4442 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridearchitect.appTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RideArchitect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RideArchitect";
+			};
+			name = Debug;
+		};
+		FB77EFCD69769151259EA1DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridearchitect.appTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RideArchitect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RideArchitect";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "RideArchitect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3EBCBBFB33611052F1F254E /* Debug */,
+				45A51FDE45C8C9313F9CC216 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "RideArchitect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				754064D2901B6752E802BA06 /* Debug */,
+				831F0B0E7AD0243B76867D45 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		48751F087EE6031B0313610C /* Build configuration list for PBXNativeTarget "RideArchitectTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E8A7D59B347239969BCF4442 /* Debug */,
+				FB77EFCD69769151259EA1DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5B80CBA3BE335487B0A8BD62 /* Project object */;
+}
