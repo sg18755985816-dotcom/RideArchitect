@@ -91,6 +91,18 @@ final class SegmentPlayerController: ObservableObject {
         isPlaying = false
     }
 
+    /// Fully unload the current item (e.g. its course was deleted), so
+    /// playback and the segment-completion callback cannot fire anymore.
+    func stop() {
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        isPlaying = false
+        currentSegment = nil
+        currentVideoURL = nil
+        currentSegmentElapsed = 0
+        hasTriggeredEndForCurrentSegment = false
+    }
+
     func togglePlayPause() {
         if isPlaying {
             pause()
