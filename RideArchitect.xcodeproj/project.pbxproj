@@ -28,6 +28,7 @@
 		BCC31A80CF0E56D58BBD0C42 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A57E144C262049AA45867930 /* Assets.xcassets */; };
 		1CF4B2082B9E07A468397C55 /* architect_questions.json in Resources */ = {isa = PBXBuildFile; fileRef = 5EAE383DABA292A8349CA3E2 /* architect_questions.json */; };
 		047E6FDD40450CA7E9E19AA2 /* RideArchitectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */; };
+		AD163FCAA395CFDF64F78395 /* FITActivityEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +66,7 @@
 		3491903EE05B8295D363E9F6 /* RideArchitectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RideArchitectTests.swift"; sourceTree = "<group>"; };
 		673DD4F896D838073AA9C24A /* RideArchitect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RideArchitect.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAA8C6D34E7BA600E53099A7 /* RideArchitectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RideArchitectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FITActivityEncoder.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				4A17CC7D5B5588C0B41E67BC /* Bluetooth */,
+				A0517FC3D621C3251F54531A /* Export */,
 				091986EDBF7CD46A02E63E8B /* Models */,
 				616E22F8BB10251C117D8C04 /* Quiz */,
 				B78281974520D3A65BFA56AE /* Resources */,
@@ -185,6 +188,14 @@
 				9C7809E0DA75F10F7E0EE966 /* Theme.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		A0517FC3D621C3251F54531A /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				5958D66CAF4BAA02571808B3 /* FITActivityEncoder.swift */,
+			);
+			path = Export;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -306,6 +317,7 @@
 				67AE091B239A30865956901D /* SegmentVideoPlayerView.swift in Sources */,
 				D869964FA204E212DA41ECBF /* SweatProofQuizView.swift in Sources */,
 				2AC04D42D6829EF86F32D9CC /* Theme.swift in Sources */,
+				AD163FCAA395CFDF64F78395 /* FITActivityEncoder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

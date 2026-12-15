@@ -23,6 +23,11 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     @Published var isSimulationMode: Bool = false
     @Published var telemetry: CyclingTelemetry = CyclingTelemetry()
     @Published var isSessionRunning: Bool = false
+    /// 1 Hz samples recorded while the session runs, for FIT export.
+    @Published private(set) var rideSamples: [RideSample] = []
+    @Published private(set) var ridePauseEvents: [RidePauseEvent] = []
+
+    var hasExportableRide: Bool { !rideSamples.isEmpty }
 
     @Published var controlMode: TrainerControlMode = .erg
     @Published var baseTargetWatts: Int = 135
@@ -345,6 +350,11 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     func startOrResumeSession() {
         guard !isSessionRunning else { return }
         isSessionRunning = true
+        // Resuming after a pause: mark it so the FIT export shows the gap
+        // as a timer pause instead of missing data.
+        if !rideSamples.isEmpty {
+            ridePauseEvents.append(RidePauseEvent(timestamp: Date(), isPause: false))
+        }
         applyIdleTimerPreference()
         sessionTimer?.invalidate()
         sessionTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -355,6 +365,9 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     }
 
     func pauseSession() {
+        if isSessionRunning, !rideSamples.isEmpty {
+            ridePauseEvents.append(RidePauseEvent(timestamp: Date(), isPause: true))
+        }
         isSessionRunning = false
         sessionTimer?.invalidate()
         sessionTimer = nil
@@ -368,6 +381,8 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         correctStreak = 0
         lastHRClosedLoopAdjustment = nil
         telemetry = CyclingTelemetry()
+        rideSamples.removeAll()
+        ridePauseEvents.removeAll()
         recentPowerSamples.removeAll()
         // Re-baseline FTMS distance: keep the last raw cumulative value so
         // the next packet's delta counts from here, not from power-on.
@@ -388,6 +403,41 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         // Accumulate distance from speed if trainer doesn't stream total distance directly
         if !hasReceivedFTMSDistance && telemetry.speedKmh > 0 {
             telemetry.distanceMeters += (telemetry.speedKmh / 3.6)
+        }
+
+        // Record one FIT sample per session tick (paused = no tick = no
+        // sample; disconnect zeroes telemetry, recorded as honest zeros).
+        rideSamples.append(RideSample(
+            timestamp: Date(),
+            powerWatts: telemetry.instantaneousPower,
+            heartRateBpm: telemetry.heartRate,
+            cadenceRpm: telemetry.cadence,
+            speedKmh: telemetry.speedKmh,
+            distanceMeters: telemetry.distanceMeters
+        ))
+    }
+
+    /// Generate a FIT activity file for the recorded ride in the temp
+    /// directory, ready for the iOS share sheet (Garmin Connect import).
+    /// Returns nil when nothing has been recorded yet.
+    func makeFITExportFile() -> URL? {
+        guard let first = rideSamples.first,
+              let data = FITActivityEncoder.encode(
+                samples: rideSamples,
+                pauseEvents: ridePauseEvents,
+                totalCaloriesKcal: telemetry.caloriesKcal
+              ) else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmm"
+        let fileName = "RideArchitect-\(formatter.string(from: first.timestamp)).fit"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            lastStatusBanner = "FIT 文件生成失败：\(error.localizedDescription)"
+            return nil
         }
     }
 

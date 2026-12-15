@@ -4,6 +4,8 @@ import CoreBluetooth
 struct DeviceSettingsView: View {
     @EnvironmentObject var ble: TrainerBLEManager
     @Environment(\.dismiss) private var dismiss
+    @State private var fitExportURL: URL?
+    @State private var showFITShareSheet: Bool = false
 
     var isSheetMode: Bool = false
 
@@ -34,6 +36,11 @@ struct DeviceSettingsView: View {
                     studyPreferencesCard
                 }
                 .padding(14)
+            }
+        }
+        .sheet(isPresented: $showFITShareSheet) {
+            if let fitExportURL {
+                ShareSheet(items: [fitExportURL])
             }
         }
         .navigationTitle("设备与骑行设置")
@@ -491,6 +498,22 @@ struct DeviceSettingsView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
             }
+
+            Button {
+                fitExportURL = ble.makeFITExportFile()
+                showFITShareSheet = fitExportURL != nil
+            } label: {
+                Text(ble.hasExportableRide
+                     ? "导出 FIT 文件（导入佳明 Garmin Connect）"
+                     : "导出 FIT 文件（暂无骑行记录）")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ble.hasExportableRide ? CockpitTheme.accentCyan : CockpitTheme.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(CockpitTheme.accentCyan.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .disabled(!ble.hasExportableRide)
 
             Button {
                 ble.resetSession()

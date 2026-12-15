@@ -4,6 +4,8 @@ struct CyclingHUDView: View {
     @EnvironmentObject var ble: TrainerBLEManager
     var isCompactLandscapeSidebar: Bool = false
     var onOpenDeviceSheet: () -> Void
+    @State private var fitExportURL: URL?
+    @State private var showFITShareSheet: Bool = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -41,6 +43,26 @@ struct CyclingHUDView: View {
                 portraitHeaderLayout
             }
         }
+        .sheet(isPresented: $showFITShareSheet) {
+            if let fitExportURL {
+                ShareSheet(items: [fitExportURL])
+            }
+        }
+    }
+
+    // MARK: - FIT Export (Garmin Connect)
+
+    private var fitExportButton: some View {
+        Button {
+            fitExportURL = ble.makeFITExportFile()
+            showFITShareSheet = fitExportURL != nil
+        } label: {
+            Image(systemName: "square.and.arrow.up")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(ble.hasExportableRide ? CockpitTheme.accentCyan : CockpitTheme.textSecondary)
+        }
+        .disabled(!ble.hasExportableRide)
+        .accessibilityLabel("导出 FIT 文件到佳明")
     }
 
     // MARK: - Penalty / Reward Alert Banner
@@ -133,6 +155,8 @@ struct CyclingHUDView: View {
                             .font(.system(size: 20))
                             .foregroundStyle(ble.isSessionRunning ? CockpitTheme.accentAmber : CockpitTheme.accentGreen)
                     }
+
+                    fitExportButton
                 }
             }
 
@@ -200,6 +224,15 @@ struct CyclingHUDView: View {
                 }
 
                 resistanceControlBar(compact: true)
+
+                HStack(spacing: 6) {
+                    fitExportButton
+                    Text(ble.hasExportableRide ? "导出 FIT（佳明）" : "暂无骑行记录可导出")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                }
+                .padding(.horizontal, 4)
             }
             .padding(8)
         }
@@ -365,4 +398,18 @@ struct CyclingHUDView: View {
         if ble.isSimulationMode { return CockpitTheme.accentCyan }
         return CockpitTheme.accentRed
     }
+}
+
+// MARK: - iOS Share Sheet Bridge
+
+/// UIActivityViewController bridge used to hand the exported .fit file to
+/// Files / Garmin Connect / AirDrop etc.
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
