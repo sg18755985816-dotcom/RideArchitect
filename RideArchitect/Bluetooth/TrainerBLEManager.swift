@@ -23,27 +23,67 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     @Published var isSimulationMode: Bool = false
     @Published var telemetry: CyclingTelemetry = CyclingTelemetry()
     @Published var isSessionRunning: Bool = false
+    /// 1 Hz samples recorded while the session runs, for FIT export.
+    @Published private(set) var rideSamples: [RideSample] = []
+    @Published private(set) var ridePauseEvents: [RidePauseEvent] = []
+
+    var hasExportableRide: Bool { !rideSamples.isEmpty }
 
     @Published var controlMode: TrainerControlMode = .erg
     @Published var baseTargetWatts: Int = 135
     @Published var baseSimGrade: Double = 1.0
     @Published var penaltyState: ResistancePenaltyState = ResistancePenaltyState()
+    @Published var rewardState: ResistancePenaltyState = ResistancePenaltyState()
+    @Published var correctStreak: Int = 0
+    @Published var lastHRClosedLoopAdjustment: String? = nil
     @Published var lastStatusBanner: String? = nil
 
     @Published var settings: UserTrainingSettings {
         didSet {
             saveSettings()
             applyIdleTimerPreference()
+            // Evaluate promptly when the loop is switched on instead of
+            // waiting for the next 10-second tick.
+            if settings.hrClosedLoopEnabled && !oldValue.hrClosedLoopEnabled {
+                evaluateHRClosedLoop()
+            }
         }
     }
 
-    // Effective live resistance targets (base + active penalty)
+    // Effective live resistance targets (base + penalty/reward offset).
+    // Penalty and reward never stack: triggering one clears the other
+    // (later trigger wins), so at most one offset is ever non-zero.
     var effectiveTargetWatts: Int {
-        min(2000, max(40, baseTargetWatts + (penaltyState.isActive ? penaltyState.addedWatts : 0)))
+        let offset = (penaltyState.isActive ? penaltyState.addedWatts : 0)
+            + (rewardState.isActive ? rewardState.addedWatts : 0)
+        return min(2000, max(40, baseTargetWatts + offset))
     }
 
     var effectiveSimGrade: Double {
-        min(18.0, max(-10.0, baseSimGrade + (penaltyState.isActive ? penaltyState.addedGrade : 0.0)))
+        let offset = (penaltyState.isActive ? penaltyState.addedGrade : 0.0)
+            + (rewardState.isActive ? rewardState.addedGrade : 0.0)
+        return min(18.0, max(-10.0, baseSimGrade + offset))
+    }
+
+    /// One-line HR closed-loop status for the HUD.
+    var hrClosedLoopStatusText: String? {
+        guard settings.hrClosedLoopEnabled else { return nil }
+        let low = min(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let high = max(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let base = "心率闭环 \(low)-\(high) · 目标 \(baseTargetWatts)W"
+        if penaltyState.isActive || rewardState.isActive {
+            return base + " · 惩罚/奖励期间暂停"
+        }
+        if controlMode != .erg {
+            return base + " · 仅 ERG 模式生效"
+        }
+        if telemetry.heartRate <= 0 || !Self.isFresh(lastHeartRateUpdateAt, within: 5.0) {
+            return base + " · 等待心率数据"
+        }
+        if let lastHRClosedLoopAdjustment {
+            return base + " · " + lastHRClosedLoopAdjustment
+        }
+        return base
     }
 
     var currentPowerZone: PowerZone {
@@ -59,24 +99,63 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     private var hrPeripheral: CBPeripheral?
 
     private var ftmsControlPointChar: CBCharacteristic?
-    private var hasReceivedFTMSPower: Bool = false
-    private var hasReceivedFTMSCadence: Bool = false
-    private var hasReceivedFTMSSpeed: Bool = false
+    // FTMS field freshness: fallback sources (CPS/CSC) may take over a field
+    // only when FTMS has not updated it within the stale window.
+    private var lastFTMSPowerAt: Date?
+    private var lastFTMSCadenceAt: Date?
+    private var lastFTMSSpeedAt: Date?
     private var hasReceivedFTMSDistance: Bool = false
 
-    private var ftmsCommandQueue: [Data] = []
-    private var isAwaitingFTMSResponse: Bool = false
+    private var hasReceivedFTMSPower: Bool { Self.isFresh(lastFTMSPowerAt) }
+    private var hasReceivedFTMSCadence: Bool { Self.isFresh(lastFTMSCadenceAt) }
+    private var hasReceivedFTMSSpeed: Bool { Self.isFresh(lastFTMSSpeedAt) }
 
-    // Cadence & wheel delta tracking for CPS / CSC fallback
-    private var lastCrankRevs: UInt16?
-    private var lastCrankTime: UInt16?
-    private var lastWheelRevs: UInt32?
-    private var lastWheelTime: UInt16?
+    private static func isFresh(_ date: Date?, within seconds: TimeInterval = 3.0) -> Bool {
+        guard let date else { return false }
+        return Date().timeIntervalSince(date) <= seconds
+    }
+
+    // FTMS control point command queue: one command in flight at a time.
+    // `ftmsCommandGeneration` invalidates the timeout of a command whose
+    // response already arrived (and vice versa), so a late indication can
+    // never clear the awaiting state of the next command.
+    private var ftmsCommandQueue: [Data] = []
+    private var awaitingFTMSOpcode: UInt8?
+    private var ftmsCommandGeneration: Int = 0
+
+    // Cadence & wheel delta tracking for CPS / CSC fallback.
+    // Each protocol keeps its own delta state: trainers often broadcast
+    // CPS and CSC simultaneously, and sharing state corrupts both.
+    private enum DeltaSource { case cps, csc }
+    private var cpsLastCrankRevs: UInt16?
+    private var cpsLastCrankTime: UInt16?
+    private var cpsLastWheelRevs: UInt32?
+    private var cpsLastWheelTime: UInt16?
+    private var cscLastCrankRevs: UInt16?
+    private var cscLastCrankTime: UInt16?
+    private var cscLastWheelRevs: UInt32?
+    private var cscLastWheelTime: UInt16?
+
+    // Telemetry field freshness for the stale-data watchdog
+    private var lastPowerUpdateAt: Date?
+    private var lastCadenceUpdateAt: Date?
+    private var lastSpeedUpdateAt: Date?
+    private var lastHeartRateUpdateAt: Date?
+    private var telemetryWatchdogTimer: Timer?
+
+    // FTMS total distance is cumulative since trainer power-on; keep a
+    // baseline and accumulate deltas so the session distance starts at 0
+    // and resetSession() actually resets it. Raw value is uint24 meters.
+    private var lastFTMSDistanceRawMeters: Double?
+    private var ftmsDistanceSessionMeters: Double = 0
+    private var distanceOffsetMeters: Double = 0
 
     // 3-second rolling power buffer
     private var recentPowerSamples: [Int] = []
     private var sessionTimer: Timer?
     private var penaltyTimer: Timer?
+    private var rewardTimer: Timer?
+    private var hrClosedLoopTimer: Timer?
     private var simulationTimer: Timer?
     private var simulationTickCount: Int = 0
 
@@ -96,6 +175,8 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         self.baseSimGrade = settings.defaultSimGrade
         self.controlMode = settings.controlMode
         self.centralManager = CBCentralManager(delegate: self, queue: .main)
+        startTelemetryWatchdog()
+        startHRClosedLoopTimer()
     }
 
     // MARK: - Persistence & Screen Wake
@@ -179,6 +260,7 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         connectedHRName = nil
         isHRConnected = false
         telemetry.heartRate = 0
+        lastHeartRateUpdateAt = nil
     }
 
     private func resetTrainerState() {
@@ -187,17 +269,80 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         connectedTrainerName = nil
         isTrainerConnected = false
         isFTMSControlReady = false
-        hasReceivedFTMSPower = false
-        hasReceivedFTMSCadence = false
-        hasReceivedFTMSSpeed = false
+        lastFTMSPowerAt = nil
+        lastFTMSCadenceAt = nil
+        lastFTMSSpeedAt = nil
         hasReceivedFTMSDistance = false
         ftmsCommandQueue.removeAll()
-        isAwaitingFTMSResponse = false
-        lastCrankRevs = nil
-        lastCrankTime = nil
-        lastWheelRevs = nil
-        lastWheelTime = nil
+        awaitingFTMSOpcode = nil
+        ftmsCommandGeneration += 1 // invalidate any pending command timeout
+        cpsLastCrankRevs = nil
+        cpsLastCrankTime = nil
+        cpsLastWheelRevs = nil
+        cpsLastWheelTime = nil
+        cscLastCrankRevs = nil
+        cscLastCrankTime = nil
+        cscLastWheelRevs = nil
+        cscLastWheelTime = nil
+        lastFTMSDistanceRawMeters = nil
+        ftmsDistanceSessionMeters = 0
+        distanceOffsetMeters = 0
+        // Zero live telemetry so the HUD never shows frozen "live" data and
+        // the session tick cannot keep accumulating distance/calories.
+        // Accumulated distance/elapsed/calories are kept for the summary.
+        telemetry.instantaneousPower = 0
+        telemetry.threeSecondPower = 0
+        telemetry.cadence = 0
+        telemetry.speedKmh = 0
+        telemetry.resistanceLevel = 0
+        recentPowerSamples.removeAll()
+        lastPowerUpdateAt = nil
+        lastCadenceUpdateAt = nil
+        lastSpeedUpdateAt = nil
+        if !isHRConnected {
+            telemetry.heartRate = 0
+            lastHeartRateUpdateAt = nil
+        }
+        // Mark the workout interrupted instead of silently continuing it.
+        pauseSession()
         applyIdleTimerPreference()
+    }
+
+    // MARK: - Telemetry Stale-Data Watchdog
+
+    private func startTelemetryWatchdog() {
+        telemetryWatchdogTimer?.invalidate()
+        telemetryWatchdogTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.zeroStaleTelemetryFields()
+            }
+        }
+    }
+
+    /// Zero any telemetry field that has not been updated for ~3 seconds.
+    /// Covers CPS/CSC cadence freezing when the rider stops pedaling
+    /// (delta-based cadence produces no new value once cranks stop) and
+    /// silent BLE dropouts that never deliver a disconnect event.
+    private func zeroStaleTelemetryFields() {
+        guard !isSimulationMode else { return }
+        if isTrainerConnected {
+            if !Self.isFresh(lastPowerUpdateAt) {
+                telemetry.instantaneousPower = 0
+                telemetry.threeSecondPower = 0
+                recentPowerSamples.removeAll()
+            }
+            if !Self.isFresh(lastCadenceUpdateAt) {
+                telemetry.cadence = 0
+            }
+            if !Self.isFresh(lastSpeedUpdateAt) {
+                telemetry.speedKmh = 0
+            }
+        }
+        if isTrainerConnected || isHRConnected {
+            if !Self.isFresh(lastHeartRateUpdateAt) {
+                telemetry.heartRate = 0
+            }
+        }
     }
 
     // MARK: - Workout Session Controls
@@ -205,6 +350,11 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     func startOrResumeSession() {
         guard !isSessionRunning else { return }
         isSessionRunning = true
+        // Resuming after a pause: mark it so the FIT export shows the gap
+        // as a timer pause instead of missing data.
+        if !rideSamples.isEmpty {
+            ridePauseEvents.append(RidePauseEvent(timestamp: Date(), isPause: false))
+        }
         applyIdleTimerPreference()
         sessionTimer?.invalidate()
         sessionTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -215,6 +365,9 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     }
 
     func pauseSession() {
+        if isSessionRunning, !rideSamples.isEmpty {
+            ridePauseEvents.append(RidePauseEvent(timestamp: Date(), isPause: true))
+        }
         isSessionRunning = false
         sessionTimer?.invalidate()
         sessionTimer = nil
@@ -223,9 +376,18 @@ final class TrainerBLEManager: NSObject, ObservableObject {
 
     func resetSession() {
         pauseSession()
-        clearResistancePenalty(restoreTarget: true)
+        clearResistancePenalty(restoreTarget: false)
+        clearResistanceReward(restoreTarget: true)
+        correctStreak = 0
+        lastHRClosedLoopAdjustment = nil
         telemetry = CyclingTelemetry()
+        rideSamples.removeAll()
+        ridePauseEvents.removeAll()
         recentPowerSamples.removeAll()
+        // Re-baseline FTMS distance: keep the last raw cumulative value so
+        // the next packet's delta counts from here, not from power-on.
+        ftmsDistanceSessionMeters = 0
+        distanceOffsetMeters = 0
     }
 
     private func onSessionTick() {
@@ -241,6 +403,41 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         // Accumulate distance from speed if trainer doesn't stream total distance directly
         if !hasReceivedFTMSDistance && telemetry.speedKmh > 0 {
             telemetry.distanceMeters += (telemetry.speedKmh / 3.6)
+        }
+
+        // Record one FIT sample per session tick (paused = no tick = no
+        // sample; disconnect zeroes telemetry, recorded as honest zeros).
+        rideSamples.append(RideSample(
+            timestamp: Date(),
+            powerWatts: telemetry.instantaneousPower,
+            heartRateBpm: telemetry.heartRate,
+            cadenceRpm: telemetry.cadence,
+            speedKmh: telemetry.speedKmh,
+            distanceMeters: telemetry.distanceMeters
+        ))
+    }
+
+    /// Generate a FIT activity file for the recorded ride in the temp
+    /// directory, ready for the iOS share sheet (Garmin Connect import).
+    /// Returns nil when nothing has been recorded yet.
+    func makeFITExportFile() -> URL? {
+        guard let first = rideSamples.first,
+              let data = FITActivityEncoder.encode(
+                samples: rideSamples,
+                pauseEvents: ridePauseEvents,
+                totalCaloriesKcal: telemetry.caloriesKcal
+              ) else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmm"
+        let fileName = "RideArchitect-\(formatter.string(from: first.timestamp)).fit"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            lastStatusBanner = "FIT 文件生成失败：\(error.localizedDescription)"
+            return nil
         }
     }
 
@@ -305,29 +502,109 @@ final class TrainerBLEManager: NSObject, ObservableObject {
     }
 
     private func processNextFTMSCommand() {
-        guard !isAwaitingFTMSResponse,
+        guard awaitingFTMSOpcode == nil,
               !ftmsCommandQueue.isEmpty,
               let peripheral = trainerPeripheral,
-              let char = ftmsControlPointChar else { return }
+              let char = ftmsControlPointChar,
+              let opcode = ftmsCommandQueue.first?.first else { return }
 
         let nextCmd = ftmsCommandQueue.removeFirst()
-        isAwaitingFTMSResponse = true
+        awaitingFTMSOpcode = opcode
+        ftmsCommandGeneration += 1
+        let generation = ftmsCommandGeneration
         peripheral.writeValue(nextCmd, for: char, type: .withResponse)
 
-        // Safety fallback in case trainer firmware doesn't send indication promptly
+        // Safety fallback in case trainer firmware doesn't send the
+        // indication promptly. The generation check ensures this timeout
+        // only fires for the command it was scheduled for; a response that
+        // arrives late (after the timeout) is ignored by opcode matching
+        // in handleFTMSControlPointResponse instead of clearing the
+        // awaiting state of the next command.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-            guard let self else { return }
-            if self.isAwaitingFTMSResponse {
-                self.isAwaitingFTMSResponse = false
+            guard let self,
+                  self.ftmsCommandGeneration == generation,
+                  self.awaitingFTMSOpcode == opcode else { return }
+            self.awaitingFTMSOpcode = nil
+            if opcode == 0x00 || opcode == 0x07 {
+                // Handshake commands must be positively confirmed; without
+                // a success response we cannot claim control is ready.
+                self.isFTMSControlReady = false
+                self.ftmsCommandQueue.removeAll()
+                self.lastStatusBanner = "骑行台控阻握手超时，控阻未就绪（可能被其他 App 占用）"
+            } else {
                 self.processNextFTMSCommand()
             }
+        }
+    }
+
+    /// Handle a Control Point response indication: [0x80, requestOpcode, resultCode].
+    /// resultCode 0x01 = success; anything else is a rejection.
+    private func handleFTMSControlPointResponse(_ data: Data) {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 3, bytes[0] == 0x80 else { return }
+        let opcode = bytes[1]
+        let resultCode = bytes[2]
+
+        // Ignore late/duplicate responses that do not match the command
+        // currently in flight (e.g. arriving after its timeout fired).
+        guard awaitingFTMSOpcode == opcode else { return }
+        awaitingFTMSOpcode = nil
+        ftmsCommandGeneration += 1 // invalidate the pending timeout
+
+        guard resultCode == 0x01 else {
+            switch opcode {
+            case 0x00:
+                isFTMSControlReady = false
+                ftmsCommandQueue.removeAll()
+                lastStatusBanner = "骑行台拒绝控阻请求（可能被其他 App 占用），请断开其他连接后重试"
+            case 0x07:
+                isFTMSControlReady = false
+                ftmsCommandQueue.removeAll()
+                lastStatusBanner = "骑行台启动失败，控阻未就绪"
+            default:
+                lastStatusBanner = "控阻指令被骑行台拒绝（opcode 0x\(String(opcode, radix: 16, uppercase: true))，结果码 0x\(String(resultCode, radix: 16, uppercase: true))）"
+                processNextFTMSCommand()
+            }
+            return
+        }
+
+        switch opcode {
+        case 0x00:
+            // Request Control confirmed: only now is control ready.
+            isFTMSControlReady = true
+            enqueueFTMSCommand(BLEPacketParser.ftmsStartOrResumeCommand())
+        case 0x07:
+            // Started/resumed: push the current resistance target.
+            applyCurrentResistanceToTrainer()
+            processNextFTMSCommand()
+        default:
+            processNextFTMSCommand()
+        }
+    }
+
+    /// A Control Point write itself failed (no indication will follow).
+    private func handleFTMSWriteFailure(error: Error) {
+        guard let opcode = awaitingFTMSOpcode else { return }
+        awaitingFTMSOpcode = nil
+        ftmsCommandGeneration += 1
+        if opcode == 0x00 || opcode == 0x07 {
+            isFTMSControlReady = false
+            ftmsCommandQueue.removeAll()
+            lastStatusBanner = "控阻握手写入失败：\(error.localizedDescription)"
+        } else {
+            lastStatusBanner = "控阻指令写入失败：\(error.localizedDescription)"
+            processNextFTMSCommand()
         }
     }
 
     // MARK: - Quiz Wrong-Answer Resistance Penalty Linkage
 
     func triggerWrongAnswerPenalty() {
+        correctStreak = 0
         guard settings.penaltyEnabled else { return }
+        // Penalty and reward never stack: the later trigger wins, so a
+        // wrong answer cancels any active reward before adding resistance.
+        clearResistanceReward(restoreTarget: false)
 
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.warning)
@@ -374,9 +651,128 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         generator.notificationOccurred(.success)
 
         if penaltyState.isActive {
-            clearResistancePenalty(restoreTarget: true)
+            clearResistancePenalty(restoreTarget: false)
             lastStatusBanner = "答对啦！阻力已恢复平稳输出"
+            applyCurrentResistanceToTrainer()
         }
+
+        guard settings.rewardEnabled else {
+            correctStreak = 0
+            return
+        }
+        correctStreak += 1
+        if correctStreak >= max(1, settings.rewardStreakRequired) {
+            // Streak resets on trigger so the next reward must be earned
+            // with a fresh run of correct answers.
+            correctStreak = 0
+            triggerStreakReward()
+        }
+    }
+
+    /// Consecutive-correct reward: temporarily lowers resistance.
+    /// Mirrors the penalty state machine with a negative offset; triggering
+    /// it clears any active penalty first (later trigger wins, no stacking).
+    private func triggerStreakReward() {
+        clearResistancePenalty(restoreTarget: false)
+        rewardTimer?.invalidate()
+
+        let duration = settings.rewardDurationSeconds
+        if controlMode == .erg {
+            rewardState = ResistancePenaltyState(
+                isActive: true,
+                remainingSeconds: duration,
+                totalSeconds: duration,
+                addedWatts: -settings.rewardWattsDelta,
+                addedGrade: 0,
+                message: "连对奖励！降阻 -\(settings.rewardWattsDelta)W（目标 \(effectiveTargetWattsForReward())W）"
+            )
+        } else {
+            rewardState = ResistancePenaltyState(
+                isActive: true,
+                remainingSeconds: duration,
+                totalSeconds: duration,
+                addedWatts: 0,
+                addedGrade: -settings.rewardGradeDelta,
+                message: String(format: "连对奖励！坡度 -%.1f%%，轻松踩", settings.rewardGradeDelta)
+            )
+        }
+        lastStatusBanner = rewardState.message
+        applyCurrentResistanceToTrainer()
+
+        rewardTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.rewardState.remainingSeconds > 1 {
+                    self.rewardState.remainingSeconds -= 1
+                } else {
+                    self.clearResistanceReward(restoreTarget: true)
+                }
+            }
+        }
+    }
+
+    private func effectiveTargetWattsForReward() -> Int {
+        min(2000, max(40, baseTargetWatts - settings.rewardWattsDelta))
+    }
+
+    func clearResistanceReward(restoreTarget: Bool) {
+        rewardTimer?.invalidate()
+        rewardTimer = nil
+        let wasActive = rewardState.isActive
+        rewardState = ResistancePenaltyState()
+        if wasActive && restoreTarget {
+            applyCurrentResistanceToTrainer()
+        }
+    }
+
+    // MARK: - Heart-Rate Closed-Loop ERG Control
+
+    private func startHRClosedLoopTimer() {
+        hrClosedLoopTimer?.invalidate()
+        // HR responds slowly to power changes; evaluating every ~10 s
+        // avoids oscillation from chasing second-by-second noise.
+        hrClosedLoopTimer = Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.evaluateHRClosedLoop()
+            }
+        }
+    }
+
+    /// Nudge the ERG base target so heart rate stays inside the configured
+    /// band. Step is proportional to the deviation (1 W per bpm) capped at
+    /// 10 W per evaluation; base target is clamped to 50...400 W.
+    /// Paused while a penalty/reward offset is active (it resumes from the
+    /// adjusted base afterwards) and when HR data is stale/disconnected.
+    private func evaluateHRClosedLoop() {
+        guard settings.hrClosedLoopEnabled,
+              controlMode == .erg,
+              !penaltyState.isActive,
+              !rewardState.isActive,
+              isSimulationMode || (isTrainerConnected && isFTMSControlReady),
+              telemetry.heartRate > 0,
+              Self.isFresh(lastHeartRateUpdateAt, within: 5.0) else { return }
+
+        let low = min(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        let high = max(settings.hrTargetLowBpm, settings.hrTargetHighBpm)
+        guard low < high else { return }
+        let hr = telemetry.heartRate
+
+        let delta: Int
+        if hr < low {
+            delta = min(10, low - hr)
+        } else if hr > high {
+            delta = -min(10, hr - high)
+        } else {
+            return // Inside the band: hold steady.
+        }
+
+        let oldTarget = baseTargetWatts
+        let newTarget = max(50, min(400, oldTarget + delta))
+        guard newTarget != oldTarget else { return }
+        baseTargetWatts = newTarget
+        settings.defaultTargetWatts = newTarget
+        lastHRClosedLoopAdjustment = "目标 \(oldTarget)→\(newTarget)W（心率 \(hr)）"
+        applyCurrentResistanceToTrainer()
     }
 
     func clearResistancePenalty(restoreTarget: Bool) {
@@ -448,7 +844,7 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         let power = max(0, Int((targetW + wave + jitter).rounded()))
 
         // Cadence naturally dips slightly during climb/penalty spikes
-        let baseCadence = penaltyState.isActive ? 78.0 : 86.0
+        let baseCadence = penaltyState.isActive ? 78.0 : (rewardState.isActive ? 90.0 : 86.0)
         let cadence = max(55.0, min(110.0, baseCadence + Double.random(in: -2.5...2.5)))
 
         // Approximate flat indoor speed from power
@@ -463,9 +859,37 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         telemetry.cadence = (cadence * 10).rounded() / 10
         telemetry.speedKmh = (speedKmh * 10).rounded() / 10
         telemetry.heartRate = max(65, min(195, Int(smoothedHR.rounded())))
+        // Simulated HR tracks power, so the closed loop is demonstrable
+        // without hardware; stamp freshness like a real HR strap would.
+        lastHeartRateUpdateAt = Date()
+    }
+
+    /// FTMS total distance is cumulative since trainer power-on (uint24
+    /// meters). Accumulate deltas from a baseline so the session distance
+    /// starts at 0, survives reconnects, and resetSession() works.
+    private func updateDistanceFromFTMS(rawTotalMeters dist: Double) {
+        if let lastRaw = lastFTMSDistanceRawMeters {
+            // Handle uint24 wraparound (16,777,216 m).
+            var delta = dist >= lastRaw ? dist - lastRaw : dist + 16_777_216.0 - lastRaw
+            if delta > 1000 {
+                // Implausible jump between packets (e.g. trainer rebooted
+                // and its cumulative counter restarted): re-baseline
+                // instead of crediting kilometers that were not ridden.
+                delta = 0
+            }
+            ftmsDistanceSessionMeters += delta
+        } else {
+            // First packet after connect/reset: preserve any distance
+            // already accumulated (e.g. via speed) as the offset.
+            distanceOffsetMeters = telemetry.distanceMeters
+            ftmsDistanceSessionMeters = 0
+        }
+        lastFTMSDistanceRawMeters = dist
+        telemetry.distanceMeters = distanceOffsetMeters + ftmsDistanceSessionMeters
     }
 
     private func recordPowerSample(_ watts: Int) {
+        lastPowerUpdateAt = Date()
         telemetry.instantaneousPower = watts
         recentPowerSamples.append(watts)
         if recentPowerSamples.count > 3 {
@@ -475,23 +899,35 @@ final class TrainerBLEManager: NSObject, ObservableObject {
         telemetry.threeSecondPower = recentPowerSamples.isEmpty ? watts : sum / recentPowerSamples.count
     }
 
-    private func updateCadenceFromCrank(revs: UInt16, eventTime: UInt16) {
-        if let prevRevs = lastCrankRevs, let prevTime = lastCrankTime {
+    private func updateCadenceFromCrank(revs: UInt16, eventTime: UInt16, source: DeltaSource) {
+        let prevRevs = (source == .cps) ? cpsLastCrankRevs : cscLastCrankRevs
+        let prevTime = (source == .cps) ? cpsLastCrankTime : cscLastCrankTime
+        if let prevRevs, let prevTime {
             let deltaRevs = revs &- prevRevs
             let deltaTime = eventTime &- prevTime
             if deltaTime > 0 && deltaRevs > 0 && deltaRevs < 20 {
                 let rpm = (Double(deltaRevs) * 1024.0 * 60.0) / Double(deltaTime)
                 if rpm > 10 && rpm < 180 {
                     telemetry.cadence = (rpm * 10).rounded() / 10
+                    lastCadenceUpdateAt = Date()
                 }
             }
+            // deltaRevs == 0 (rider stopped): intentionally do not refresh
+            // lastCadenceUpdateAt, so the watchdog zeroes cadence.
         }
-        lastCrankRevs = revs
-        lastCrankTime = eventTime
+        if source == .cps {
+            cpsLastCrankRevs = revs
+            cpsLastCrankTime = eventTime
+        } else {
+            cscLastCrankRevs = revs
+            cscLastCrankTime = eventTime
+        }
     }
 
-    private func updateSpeedFromWheel(revs: UInt32, eventTime: UInt16) {
-        if let prevRevs = lastWheelRevs, let prevTime = lastWheelTime {
+    private func updateSpeedFromWheel(revs: UInt32, eventTime: UInt16, source: DeltaSource) {
+        let prevRevs = (source == .cps) ? cpsLastWheelRevs : cscLastWheelRevs
+        let prevTime = (source == .cps) ? cpsLastWheelTime : cscLastWheelTime
+        if let prevRevs, let prevTime {
             let deltaRevs = revs &- prevRevs
             let deltaTime = eventTime &- prevTime
             if deltaTime > 0 && deltaRevs > 0 && deltaRevs < 50 {
@@ -500,11 +936,17 @@ final class TrainerBLEManager: NSObject, ObservableObject {
                 let kmh = (distMeters / seconds) * 3.6
                 if kmh >= 0 && kmh < 100 {
                     telemetry.speedKmh = (kmh * 10).rounded() / 10
+                    lastSpeedUpdateAt = Date()
                 }
             }
         }
-        lastWheelRevs = revs
-        lastWheelTime = eventTime
+        if source == .cps {
+            cpsLastWheelRevs = revs
+            cpsLastWheelTime = eventTime
+        } else {
+            cscLastWheelRevs = revs
+            cscLastWheelTime = eventTime
+        }
     }
 }
 
@@ -616,12 +1058,13 @@ extension TrainerBLEManager: CBCentralManagerDelegate {
         Task { @MainActor in
             if self.trainerPeripheral?.identifier == id {
                 self.resetTrainerState()
-                self.lastStatusBanner = "骑行台连接已断开"
+                self.lastStatusBanner = "骑行台连接已断开，训练已暂停"
             } else if self.hrPeripheral?.identifier == id {
                 self.hrPeripheral = nil
                 self.connectedHRName = nil
                 self.isHRConnected = false
                 self.telemetry.heartRate = 0
+                self.lastHeartRateUpdateAt = nil
                 self.lastStatusBanner = "心率带连接已断开"
             }
         }
@@ -680,12 +1123,14 @@ extension TrainerBLEManager: CBPeripheralDelegate {
         guard error == nil else { return }
         let uuid = characteristic.uuid.uuidString.uppercased()
         if uuid == BLEUUIDs.ftmsControlPoint && characteristic.isNotifying {
+            let peripheralId = peripheral.identifier
             Task { @MainActor in
-                // Perform standard FTMS handshake: Request Control -> Start/Resume -> Apply Target
-                self.isFTMSControlReady = true
+                guard self.trainerPeripheral?.identifier == peripheralId else { return }
+                // FTMS handshake: Request Control first. isFTMSControlReady,
+                // Start/Resume and applying the target happen only after the
+                // trainer confirms with a success response indication.
+                guard !self.isFTMSControlReady, self.awaitingFTMSOpcode != 0x00 else { return }
                 self.enqueueFTMSCommand(BLEPacketParser.ftmsRequestControlCommand())
-                self.enqueueFTMSCommand(BLEPacketParser.ftmsStartOrResumeCommand())
-                self.applyCurrentResistanceToTrainer()
             }
         }
     }
@@ -693,32 +1138,47 @@ extension TrainerBLEManager: CBPeripheralDelegate {
     nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard error == nil, let data = characteristic.value else { return }
         let uuid = characteristic.uuid.uuidString.uppercased()
+        let peripheralId = peripheral.identifier
 
         Task { @MainActor in
+            // Ignore late packets from a peripheral that is no longer the
+            // connected trainer / HR monitor (e.g. after disconnect or
+            // switching devices).
+            let isTrainerPacket = uuid != BLEUUIDs.hrsMeasurement
+            if isTrainerPacket {
+                guard self.trainerPeripheral?.identifier == peripheralId else { return }
+            } else {
+                guard self.hrPeripheral?.identifier == peripheralId
+                        || self.trainerPeripheral?.identifier == peripheralId else { return }
+            }
+
             switch uuid {
             case BLEUUIDs.ftmsIndoorBikeData:
                 if let pkt = BLEPacketParser.parseFTMSIndoorBikeData(data) {
                     if let power = pkt.instantaneousPower {
-                        self.hasReceivedFTMSPower = true
+                        self.lastFTMSPowerAt = Date()
                         self.recordPowerSample(power)
                     }
                     if let cadence = pkt.cadenceRpm {
-                        self.hasReceivedFTMSCadence = true
+                        self.lastFTMSCadenceAt = Date()
+                        self.lastCadenceUpdateAt = Date()
                         self.telemetry.cadence = (cadence * 10).rounded() / 10
                     }
                     if let speed = pkt.speedKmh {
-                        self.hasReceivedFTMSSpeed = true
+                        self.lastFTMSSpeedAt = Date()
+                        self.lastSpeedUpdateAt = Date()
                         self.telemetry.speedKmh = (speed * 10).rounded() / 10
                     }
                     if let dist = pkt.totalDistanceMeters {
                         self.hasReceivedFTMSDistance = true
-                        self.telemetry.distanceMeters = dist
+                        self.updateDistanceFromFTMS(rawTotalMeters: dist)
                     }
                     if let res = pkt.resistanceLevel {
                         self.telemetry.resistanceLevel = res
                     }
                     if let hr = pkt.heartRate, !self.isHRConnected, hr > 0 {
                         self.telemetry.heartRate = hr
+                        self.lastHeartRateUpdateAt = Date()
                     }
                 }
 
@@ -730,12 +1190,12 @@ extension TrainerBLEManager: CBPeripheralDelegate {
                     if !self.hasReceivedFTMSCadence,
                        let revs = pkt.cumulativeCrankRevolutions,
                        let time = pkt.lastCrankEventTime {
-                        self.updateCadenceFromCrank(revs: revs, eventTime: time)
+                        self.updateCadenceFromCrank(revs: revs, eventTime: time, source: .cps)
                     }
                     if !self.hasReceivedFTMSSpeed,
                        let wRevs = pkt.cumulativeWheelRevolutions,
                        let wTime = pkt.lastWheelEventTime {
-                        self.updateSpeedFromWheel(revs: wRevs, eventTime: wTime)
+                        self.updateSpeedFromWheel(revs: wRevs, eventTime: wTime, source: .cps)
                     }
                 }
 
@@ -744,28 +1204,38 @@ extension TrainerBLEManager: CBPeripheralDelegate {
                     if !self.hasReceivedFTMSCadence,
                        let revs = pkt.cumulativeCrankRevolutions,
                        let time = pkt.lastCrankEventTime {
-                        self.updateCadenceFromCrank(revs: revs, eventTime: time)
+                        self.updateCadenceFromCrank(revs: revs, eventTime: time, source: .csc)
                     }
                     if !self.hasReceivedFTMSSpeed,
                        let wRevs = pkt.cumulativeWheelRevolutions,
                        let wTime = pkt.lastWheelEventTime {
-                        self.updateSpeedFromWheel(revs: wRevs, eventTime: wTime)
+                        self.updateSpeedFromWheel(revs: wRevs, eventTime: wTime, source: .csc)
                     }
                 }
 
             case BLEUUIDs.hrsMeasurement:
                 if let hr = BLEPacketParser.parseHeartRateMeasurement(data) {
                     self.telemetry.heartRate = hr
+                    self.lastHeartRateUpdateAt = Date()
                 }
 
             case BLEUUIDs.ftmsControlPoint:
                 // Response indication [0x80, requestOpCode, resultCode]
-                self.isAwaitingFTMSResponse = false
-                self.processNextFTMSCommand()
+                self.handleFTMSControlPointResponse(data)
 
             default:
                 break
             }
+        }
+    }
+
+    nonisolated func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+        guard let error,
+              characteristic.uuid.uuidString.uppercased() == BLEUUIDs.ftmsControlPoint else { return }
+        let peripheralId = peripheral.identifier
+        Task { @MainActor in
+            guard self.trainerPeripheral?.identifier == peripheralId else { return }
+            self.handleFTMSWriteFailure(error: error)
         }
     }
 }

@@ -52,3 +52,105 @@ final class BLEPacketParserTests: XCTestCase {
         XCTAssertEqual(clean, "某系统结构如图所示：请问采用哪种风格？")
     }
 }
+
+final class FITActivityEncoderTests: XCTestCase {
+
+    // Fixed start: 2026-12-15 09:30:00 UTC
+    private let start = Date(timeIntervalSince1970: 1_797_327_000)
+
+    private func makeSamples(count: Int) -> [RideSample] {
+        (0..<count).map { i in
+            RideSample(
+                timestamp: start.addingTimeInterval(TimeInterval(i)),
+                powerWatts: 150 + i,
+                heartRateBpm: 135,
+                cadenceRpm: 88,
+                speedKmh: 30.0,
+                distanceMeters: Double(i) * 8.33
+            )
+        }
+    }
+
+    func testFITTimestampEpoch() {
+        // FIT epoch is 1989-12-31 00:00:00 UTC = Unix 631065600.
+        XCTAssertEqual(FITActivityEncoder.fitTimestamp(for: Date(timeIntervalSince1970: 631_065_600)), 0)
+        XCTAssertEqual(FITActivityEncoder.fitTimestamp(for: start),
+                       UInt32(1_797_327_000 - 631_065_600))
+    }
+
+    func testEncodeHeaderSignatureAndCRC() throws {
+        let data = try XCTUnwrap(FITActivityEncoder.encode(
+            samples: makeSamples(count: 60),
+            totalCaloriesKcal: 120,
+            timeZone: TimeZone(secondsFromGMT: 8 * 3600)!
+        ))
+        let bytes = [UInt8](data)
+
+        XCTAssertEqual(bytes[0], 14)                 // header size
+        XCTAssertEqual(bytes[1], 0x20)               // protocol version 2.0
+        XCTAssertEqual(Array(bytes[8..<12]), [0x2E, 0x46, 0x49, 0x54]) // ".FIT"
+
+        let dataSize = Int(bytes[4]) | Int(bytes[5]) << 8
+            | Int(bytes[6]) << 16 | Int(bytes[7]) << 24
+        XCTAssertEqual(dataSize, bytes.count - 14 - 2)
+
+        // Header CRC covers the first 12 bytes.
+        let headerCRC = UInt16(bytes[12]) | UInt16(bytes[13]) << 8
+        XCTAssertEqual(headerCRC, FITActivityEncoder.crc16(Data(bytes[0..<12])))
+
+        // File CRC covers header + all records.
+        let fileCRC = UInt16(bytes[bytes.count - 2]) | UInt16(bytes[bytes.count - 1]) << 8
+        XCTAssertEqual(fileCRC, FITActivityEncoder.crc16(Data(bytes[0..<(bytes.count - 2)])))
+    }
+
+    func testEncodeRecordCountMatchesSamples() throws {
+        let sampleCount = 90
+        let data = try XCTUnwrap(FITActivityEncoder.encode(
+            samples: makeSamples(count: sampleCount),
+            pauseEvents: [
+                RidePauseEvent(timestamp: start.addingTimeInterval(30), isPause: true),
+                RidePauseEvent(timestamp: start.addingTimeInterval(45), isPause: false),
+            ],
+            timeZone: TimeZone(secondsFromGMT: 0)!
+        ))
+
+        // Walk the record stream using the definition messages and count
+        // data messages per local type (2 = record, 1 = event).
+        let bytes = [UInt8](data)
+        var definitions: [UInt8: Int] = [:] // local type -> data message size
+        var counts: [UInt8: Int] = [:]
+        var offset = 14
+        let end = bytes.count - 2
+        while offset < end {
+            let header = bytes[offset]
+            offset += 1
+            let localType = header & 0x0F
+            if header & 0x40 != 0 {
+                // Definition: reserved, architecture, global number (2),
+                // field count, then 3 bytes per field.
+                let fieldCount = Int(bytes[offset + 4])
+                var size = 0
+                for i in 0..<fieldCount {
+                    size += Int(bytes[offset + 5 + i * 3 + 1])
+                }
+                definitions[localType] = size
+                offset += 5 + fieldCount * 3
+            } else {
+                let size = try XCTUnwrap(definitions[localType])
+                counts[localType, default: 0] += 1
+                offset += size
+            }
+        }
+        XCTAssertEqual(offset, end)
+        XCTAssertEqual(counts[2], sampleCount) // one record per sample
+        XCTAssertEqual(counts[1], 4)           // start, pause, resume, stop_all
+        XCTAssertEqual(counts[0], 1)           // file_id
+        XCTAssertEqual(counts[3], 1)           // lap
+        XCTAssertEqual(counts[4], 1)           // session
+        XCTAssertEqual(counts[5], 1)           // activity
+    }
+
+    func testEncodeEmptySamplesReturnsNil() {
+        XCTAssertNil(FITActivityEncoder.encode(samples: []))
+    }
+}

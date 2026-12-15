@@ -106,7 +106,8 @@ struct DiscoveredBLEDevice: Identifiable, Equatable {
     let advertisedServices: [String]
 }
 
-// MARK: - Resistance Penalty State
+// MARK: - Resistance Penalty / Reward State
+// Reward reuses this shape with negative addedWatts/addedGrade.
 
 struct ResistancePenaltyState: Equatable {
     var isActive: Bool = false
@@ -133,6 +134,16 @@ struct UserTrainingSettings: Codable, Equatable {
     var penaltyWattsDelta: Int = 30
     var penaltyGradeDelta: Double = 4.0
     var penaltyDurationSeconds: Int = 15
+    // Correct-answer streak reward (降阻奖励)
+    var rewardEnabled: Bool = true
+    var rewardStreakRequired: Int = 3
+    var rewardWattsDelta: Int = 20
+    var rewardGradeDelta: Double = 2.0
+    var rewardDurationSeconds: Int = 30
+    // Heart-rate closed-loop ERG control (心率闭环控阻)
+    var hrClosedLoopEnabled: Bool = false
+    var hrTargetLowBpm: Int = 130
+    var hrTargetHighBpm: Int = 140
     var questionsPerSegment: Int = 4
     var preferredClipMinutes: Int = 7
     var keepScreenAwake: Bool = true
@@ -145,22 +156,45 @@ struct UserTrainingSettings: Codable, Equatable {
     }
 
     init() {}
+}
+
+// Tolerant decoding: settings saved by older app versions lack newer keys;
+// decodeIfPresent keeps the user's existing values instead of resetting all
+// settings to defaults when a field is added.
+extension UserTrainingSettings {
+    private enum CodingKeys: String, CodingKey {
+        case ftpWatts, defaultTargetWatts, defaultSimGrade, controlMode
+        case penaltyEnabled, penaltyWattsDelta, penaltyGradeDelta, penaltyDurationSeconds
+        case rewardEnabled, rewardStreakRequired, rewardWattsDelta, rewardGradeDelta, rewardDurationSeconds
+        case hrClosedLoopEnabled, hrTargetLowBpm, hrTargetHighBpm
+        case questionsPerSegment, preferredClipMinutes, keepScreenAwake, wheelCircumferenceMM
+        case shanganzhiServerURL, useRemoteQuestionBank
+    }
 
     init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        ftpWatts = try c.decodeIfPresent(Int.self, forKey: .ftpWatts) ?? 200
-        defaultTargetWatts = try c.decodeIfPresent(Int.self, forKey: .defaultTargetWatts) ?? 135
-        defaultSimGrade = try c.decodeIfPresent(Double.self, forKey: .defaultSimGrade) ?? 1.0
-        controlMode = try c.decodeIfPresent(TrainerControlMode.self, forKey: .controlMode) ?? .erg
-        penaltyEnabled = try c.decodeIfPresent(Bool.self, forKey: .penaltyEnabled) ?? true
-        penaltyWattsDelta = try c.decodeIfPresent(Int.self, forKey: .penaltyWattsDelta) ?? 30
-        penaltyGradeDelta = try c.decodeIfPresent(Double.self, forKey: .penaltyGradeDelta) ?? 4.0
-        penaltyDurationSeconds = try c.decodeIfPresent(Int.self, forKey: .penaltyDurationSeconds) ?? 15
-        questionsPerSegment = try c.decodeIfPresent(Int.self, forKey: .questionsPerSegment) ?? 4
-        preferredClipMinutes = try c.decodeIfPresent(Int.self, forKey: .preferredClipMinutes) ?? 7
-        keepScreenAwake = try c.decodeIfPresent(Bool.self, forKey: .keepScreenAwake) ?? true
-        wheelCircumferenceMM = try c.decodeIfPresent(Int.self, forKey: .wheelCircumferenceMM) ?? 2105
-        shanganzhiServerURL = try c.decodeIfPresent(String.self, forKey: .shanganzhiServerURL) ?? "http://124.70.89.149:8080"
-        useRemoteQuestionBank = try c.decodeIfPresent(Bool.self, forKey: .useRemoteQuestionBank) ?? true
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = UserTrainingSettings()
+        ftpWatts = try container.decodeIfPresent(Int.self, forKey: .ftpWatts) ?? defaults.ftpWatts
+        defaultTargetWatts = try container.decodeIfPresent(Int.self, forKey: .defaultTargetWatts) ?? defaults.defaultTargetWatts
+        defaultSimGrade = try container.decodeIfPresent(Double.self, forKey: .defaultSimGrade) ?? defaults.defaultSimGrade
+        controlMode = try container.decodeIfPresent(TrainerControlMode.self, forKey: .controlMode) ?? defaults.controlMode
+        penaltyEnabled = try container.decodeIfPresent(Bool.self, forKey: .penaltyEnabled) ?? defaults.penaltyEnabled
+        penaltyWattsDelta = try container.decodeIfPresent(Int.self, forKey: .penaltyWattsDelta) ?? defaults.penaltyWattsDelta
+        penaltyGradeDelta = try container.decodeIfPresent(Double.self, forKey: .penaltyGradeDelta) ?? defaults.penaltyGradeDelta
+        penaltyDurationSeconds = try container.decodeIfPresent(Int.self, forKey: .penaltyDurationSeconds) ?? defaults.penaltyDurationSeconds
+        rewardEnabled = try container.decodeIfPresent(Bool.self, forKey: .rewardEnabled) ?? defaults.rewardEnabled
+        rewardStreakRequired = try container.decodeIfPresent(Int.self, forKey: .rewardStreakRequired) ?? defaults.rewardStreakRequired
+        rewardWattsDelta = try container.decodeIfPresent(Int.self, forKey: .rewardWattsDelta) ?? defaults.rewardWattsDelta
+        rewardGradeDelta = try container.decodeIfPresent(Double.self, forKey: .rewardGradeDelta) ?? defaults.rewardGradeDelta
+        rewardDurationSeconds = try container.decodeIfPresent(Int.self, forKey: .rewardDurationSeconds) ?? defaults.rewardDurationSeconds
+        hrClosedLoopEnabled = try container.decodeIfPresent(Bool.self, forKey: .hrClosedLoopEnabled) ?? defaults.hrClosedLoopEnabled
+        hrTargetLowBpm = try container.decodeIfPresent(Int.self, forKey: .hrTargetLowBpm) ?? defaults.hrTargetLowBpm
+        hrTargetHighBpm = try container.decodeIfPresent(Int.self, forKey: .hrTargetHighBpm) ?? defaults.hrTargetHighBpm
+        questionsPerSegment = try container.decodeIfPresent(Int.self, forKey: .questionsPerSegment) ?? defaults.questionsPerSegment
+        preferredClipMinutes = try container.decodeIfPresent(Int.self, forKey: .preferredClipMinutes) ?? defaults.preferredClipMinutes
+        keepScreenAwake = try container.decodeIfPresent(Bool.self, forKey: .keepScreenAwake) ?? defaults.keepScreenAwake
+        wheelCircumferenceMM = try container.decodeIfPresent(Int.self, forKey: .wheelCircumferenceMM) ?? defaults.wheelCircumferenceMM
+        shanganzhiServerURL = try container.decodeIfPresent(String.self, forKey: .shanganzhiServerURL) ?? defaults.shanganzhiServerURL
+        useRemoteQuestionBank = try container.decodeIfPresent(Bool.self, forKey: .useRemoteQuestionBank) ?? defaults.useRemoteQuestionBank
     }
 }

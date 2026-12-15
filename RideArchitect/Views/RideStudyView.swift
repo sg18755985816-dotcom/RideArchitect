@@ -50,6 +50,13 @@ struct RideStudyView: View {
             .onChange(of: courseStore.activeSegmentIndex) { _ in
                 syncPlayerWithActiveSegment(autoPlay: true)
             }
+            .onChange(of: courseStore.courses) { _ in
+                // Re-slicing replaces segment UUIDs and deleting a course
+                // removes them, neither of which necessarily changes
+                // activeCourseId/activeSegmentIndex. Re-sync so the player
+                // never keeps playing a stale segment or a deleted file.
+                syncPlayerWithActiveSegment(autoPlay: playerController.isPlaying)
+            }
             .fileImporter(
                 isPresented: $showFileImporter,
                 allowedContentTypes: [.movie, .mpeg4Movie, .quickTimeMovie],
@@ -429,7 +436,10 @@ struct RideStudyView: View {
 
     private func wireSegmentCompletion() {
         playerController.onSegmentCompleted = { finishedSegment in
-            guard let course = courseStore.activeCourse else { return }
+            // Ignore completions from a segment that no longer exists in
+            // the active course (re-sliced or deleted while playing).
+            guard let course = courseStore.activeCourse,
+                  course.segments.contains(where: { $0.id == finishedSegment.id }) else { return }
             courseStore.markSegmentWatched(courseId: course.id, segmentId: finishedSegment.id)
             launchQuizForSegment(course: course, segment: finishedSegment)
         }
@@ -437,7 +447,18 @@ struct RideStudyView: View {
 
     private func syncPlayerWithActiveSegment(autoPlay: Bool) {
         guard let course = courseStore.activeCourse,
-              let segment = courseStore.activeSegment else { return }
+              let segment = courseStore.activeSegment else {
+            // No course/segment left (e.g. the last course was deleted):
+            // stop instead of continuing to play the deleted file.
+            if loadedSegmentId != nil {
+                loadedSegmentId = nil
+                playerController.stop()
+            }
+            return
+        }
+        // The loaded segment must still be the active one; after a
+        // re-slice the active segment has a new UUID even when
+        // activeSegmentIndex did not change, so this reloads it.
         guard loadedSegmentId != segment.id else { return }
         loadedSegmentId = segment.id
         let url = VideoSplitterService.videoURL(for: course.localFilename)

@@ -5,6 +5,8 @@ struct DeviceSettingsView: View {
     @EnvironmentObject var ble: TrainerBLEManager
     @EnvironmentObject var questionBank: QuestionBankStore
     @Environment(\.dismiss) private var dismiss
+    @State private var fitExportURL: URL?
+    @State private var showFITShareSheet: Bool = false
 
     var isSheetMode: Bool = false
     @State private var unlockPassword: String = ""
@@ -31,10 +33,17 @@ struct DeviceSettingsView: View {
                     shanganzhiServerCard
                     simulationModeCard
                     penaltyLinkageCard
+                    rewardLinkageCard
+                    hrClosedLoopCard
                     trainingParametersCard
                     studyPreferencesCard
                 }
                 .padding(14)
+            }
+        }
+        .sheet(isPresented: $showFITShareSheet) {
+            if let fitExportURL {
+                ShareSheet(items: [fitExportURL])
             }
         }
         .navigationTitle("设备与骑行设置")
@@ -417,6 +426,130 @@ struct DeviceSettingsView: View {
         .cockpitCard(cornerRadius: 16, padding: 14)
     }
 
+    // MARK: - Quiz Correct-Streak Reward Card
+
+    private var rewardLinkageCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle(isOn: $ble.settings.rewardEnabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("趣味联动：连对题降阻奖励", systemImage: "gift.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.white)
+                    Text("连续答对指定题数后自动降低目标瓦数/坡度，答错清零连对；与惩罚不叠加，后触发的覆盖先的")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                }
+            }
+            .tint(CockpitTheme.accentGreen)
+
+            if ble.settings.rewardEnabled {
+                Divider().overlay(CockpitTheme.border)
+
+                HStack {
+                    Text("触发所需连对题数")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper("\(ble.settings.rewardStreakRequired) 题", value: $ble.settings.rewardStreakRequired, in: 2...10, step: 1)
+                        .font(.system(size: 14, weight: .bold).monospacedDigit())
+                        .foregroundStyle(CockpitTheme.accentGreen)
+                        .fixedSize()
+                }
+
+                HStack {
+                    Text("ERG 模式降阻幅度")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper("-\(ble.settings.rewardWattsDelta) W", value: $ble.settings.rewardWattsDelta, in: 5...50, step: 5)
+                        .font(.system(size: 14, weight: .bold).monospacedDigit())
+                        .foregroundStyle(CockpitTheme.accentGreen)
+                        .fixedSize()
+                }
+
+                HStack {
+                    Text("坡度模式降低坡度")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper(String(format: "-%.1f%%", ble.settings.rewardGradeDelta), value: $ble.settings.rewardGradeDelta, in: 0.5...5.0, step: 0.5)
+                        .font(.system(size: 14, weight: .bold).monospacedDigit())
+                        .foregroundStyle(CockpitTheme.accentAmber)
+                        .fixedSize()
+                }
+
+                HStack {
+                    Text("奖励持续时长")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper("\(ble.settings.rewardDurationSeconds) 秒", value: $ble.settings.rewardDurationSeconds, in: 10...60, step: 5)
+                        .font(.system(size: 14, weight: .bold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                }
+            }
+        }
+        .cockpitCard(cornerRadius: 16, padding: 14)
+    }
+
+    // MARK: - Heart-Rate Closed-Loop Card
+
+    private var hrClosedLoopCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle(isOn: $ble.settings.hrClosedLoopEnabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("心率闭环控阻（ERG）", systemImage: "heart.circle.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.white)
+                    Text("每约 10 秒按心率自动微调目标功率，把心率稳在目标区间；惩罚/奖励期间暂停，心率数据过期不调整")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                }
+            }
+            .tint(CockpitTheme.accentRed)
+
+            if ble.settings.hrClosedLoopEnabled {
+                Divider().overlay(CockpitTheme.border)
+
+                HStack {
+                    Text("目标心率下限")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper("\(ble.settings.hrTargetLowBpm) BPM", value: Binding(
+                        get: { ble.settings.hrTargetLowBpm },
+                        set: { ble.settings.hrTargetLowBpm = min($0, ble.settings.hrTargetHighBpm - 5) }
+                    ), in: 90...175, step: 5)
+                    .font(.system(size: 14, weight: .bold).monospacedDigit())
+                    .foregroundStyle(CockpitTheme.accentRed)
+                    .fixedSize()
+                }
+
+                HStack {
+                    Text("目标心率上限")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                    Spacer()
+                    Stepper("\(ble.settings.hrTargetHighBpm) BPM", value: Binding(
+                        get: { ble.settings.hrTargetHighBpm },
+                        set: { ble.settings.hrTargetHighBpm = max($0, ble.settings.hrTargetLowBpm + 5) }
+                    ), in: 95...190, step: 5)
+                    .font(.system(size: 14, weight: .bold).monospacedDigit())
+                    .foregroundStyle(CockpitTheme.accentRed)
+                    .fixedSize()
+                }
+
+                if let hrStatus = ble.hrClosedLoopStatusText {
+                    Text(hrStatus)
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(CockpitTheme.textSecondary)
+                }
+            }
+        }
+        .cockpitCard(cornerRadius: 16, padding: 14)
+    }
+
     // MARK: - Personal Training & FTP Settings
 
     private var trainingParametersCard: some View {
@@ -469,6 +602,22 @@ struct DeviceSettingsView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
             }
+
+            Button {
+                fitExportURL = ble.makeFITExportFile()
+                showFITShareSheet = fitExportURL != nil
+            } label: {
+                Text(ble.hasExportableRide
+                     ? "导出 FIT 文件（导入佳明 Garmin Connect）"
+                     : "导出 FIT 文件（暂无骑行记录）")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ble.hasExportableRide ? CockpitTheme.accentCyan : CockpitTheme.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(CockpitTheme.accentCyan.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .disabled(!ble.hasExportableRide)
 
             Button {
                 ble.resetSession()

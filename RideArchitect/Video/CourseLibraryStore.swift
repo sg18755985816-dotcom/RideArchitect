@@ -195,7 +195,14 @@ final class CourseLibraryStore: ObservableObject {
 
         do {
             let filename = try await VideoSplitterService.exportPhysicalClip(course: course, segment: segment)
-            courses[cIdx].segments[sIdx].exportedClipFilename = filename
+            // Export is slow: the course may have been deleted or re-sliced meanwhile,
+            // so re-resolve indices by ID instead of trusting the pre-await ones.
+            guard let freshCIdx = courses.firstIndex(where: { $0.id == courseId }),
+                  let freshSIdx = courses[freshCIdx].segments.firstIndex(where: { $0.id == segmentId }) else {
+                exportStatusMessage = "课程已删除或重新切片，导出文件未关联到课程：ExportedClips/\(filename)"
+                return
+            }
+            courses[freshCIdx].segments[freshSIdx].exportedClipFilename = filename
             saveCourses()
             exportStatusMessage = "导出成功！已保存至 App 文件目录：ExportedClips/\(filename)"
         } catch {
